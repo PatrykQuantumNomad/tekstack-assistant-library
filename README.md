@@ -1,29 +1,73 @@
-# README #
+# OpenAI Utils
 
-This README would normally document whatever steps are necessary to get your application up and running.
+We created a wrapper around the OpenAI library.
+In an effort to standardize the use of OpenAI library and
+build additional common functionality that will be
+reused in multiple projects.
 
-### What is this repository for? ###
+## Python Environment
 
-* Quick summary
-* Version
-* [Learn Markdown](https://bitbucket.org/tutorials/markdowndemo)
+Use pyenv to create new venv
 
-### How do I get set up? ###
+```
+pyenv virtualenv 3.9.12 openai-system
+```
 
-* Summary of set up
-* Configuration
-* Dependencies
-* Database configuration
-* How to run tests
-* Deployment instructions
+Activate the new venv
 
-### Contribution guidelines ###
+```
+pyenv activate openai-system
+```
 
-* Writing tests
-* Code review
-* Other guidelines
+Set the pyenv version as local for this directory
 
-### Who do I talk to? ###
+```
+pyenv local openai-system
+```
 
-* Repo owner or admin
-* Other community or team contact
+## Install Poetry
+
+```
+pip install -U pip setuptools
+pip install poetry
+```
+
+## Build and Publish
+
+Build the project using poetry.
+
+```
+rm -rf dist && poetry build
+```
+
+```
+pip install twine
+```
+
+Use gcloud command with service account file to generate .pypirc and pip.conf files.
+
+```
+gcloud artifacts print-settings python \
+    --project=tcinc-dev \
+    --repository=tekstack-python-repo \
+    --location=northamerica-northeast1 \
+    --json-key=tcinc-dev-5114e402a121.json
+```
+
+Use pip conf command to configure pip.
+
+```
+pip config add global.extra-index-url your-value
+```
+
+Publish the project with twine.
+
+```
+twine upload --repository-url https://northamerica-northeast1-python.pkg.dev/tcinc-dev/tekstack-python-repo/  dist/*
+```
+
+## Add stubs
+
+```
+poetry run stubgen -p openai_utils -o out/
+```
