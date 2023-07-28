@@ -69,5 +69,5 @@ twine upload --repository-url https://northamerica-northeast1-python.pkg.dev/tci
 ## Add stubs
 
 ```
-poetry run stubgen -p openai_utils -o out/
+poetry run stubgen -p openai_utils -o out/ && cp -rf out/* src/
 ```

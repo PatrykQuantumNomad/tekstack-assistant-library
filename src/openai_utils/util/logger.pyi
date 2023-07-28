@@ -1,11 +1,14 @@
 import logging
-from tenacity import RetryCallState as RetryCallState
+from tenacity import Future as Future, RetryCallState as RetryCallState
 from typing import Any, Optional
 
 class AppLogger:
     logger: Optional[logging.Logger]
+    def __new__(cls, *args: Any, **kwargs: Any) -> AppLogger: ...
     @classmethod
-    def get_logger(cls) -> logging.Logger: ...
+    def set_log_level(cls, log_level: int) -> None: ...
+    @classmethod
+    def get_logger(cls, log_level: int = ..., logger: Optional[logging.Logger] = ...) -> logging.Logger: ...
     @classmethod
     def debug(cls, message: str, *args: Any, **kwargs: Any) -> None: ...
     @staticmethod

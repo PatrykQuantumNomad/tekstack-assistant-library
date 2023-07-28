@@ -202,7 +202,7 @@ class OpenAIService:
     def process_embedding(
         params: dict[str, Any],
         text: str,
-    ) -> OpenAIObject:
+    ) -> list[dict[str, Any]]:
         """Create an embedding for the given text using the specified OpenAI model.
 
         Args:
@@ -216,13 +216,32 @@ class OpenAIService:
         Raises:
             OpenAIError: Raised when all retry attempts have failed.
         """
-        response: OpenAIObject = openai.Embedding.create(  # type: ignore
-            api_key=params["api_key"], model=params["model"], input=text
-        )
+        # Build dictionary of parameters
+        param_dict = {
+            "api_key": params.get("api_key"),
+            "model": params.get("model"),
+            "input": text,
+        }
+
+        # Remove None values from dictionary
+        param_dict = {k: v for k, v in param_dict.items() if v is not None}
+
+        response: OpenAIObject = openai.Embedding.create(**param_dict)  # type: ignore
 
         AppLogger.debug("Embedding response: %s", response)
 
-        return response
+        return OpenAIService.process_embedding_response(response)
+
+    @staticmethod
+    def process_embedding_response(response: Optional[OpenAIObject]) -> list[dict[str, Any]]:
+        """Process the response from OpenAI API and retrieve the content"""
+        if response and "data" in response:
+            data: list[dict[str, Any]] = response.get("data", [])  # type: ignore
+            if not isinstance(data, list):
+                raise InvalidChatCompletionError("Invalid completion: data must be a list")
+            if data:
+                return data
+        raise InvalidChatCompletionError("Invalid response from OpenAI API")
 
     @staticmethod
     def process_message_response(response: Optional[OpenAIObject]) -> Message:

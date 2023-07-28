@@ -474,6 +474,14 @@ optional = false
 python-versions = ">=3.5"
 
 [[package]]
+name = "numpy"
+version = "1.25.1"
+description = "Fundamental package for array computing in Python"
+category = "main"
+optional = false
+python-versions = ">=3.9"
+
+[[package]]
 name = "openai"
 version = "0.27.8"
 description = "Python client library for the OpenAI API"
@@ -906,7 +914,7 @@ testing = ["pytest (>=6)", "pytest-checkdocs (>=2.4)", "pytest-cov", "pytest-ena
 [metadata]
 lock-version = "1.1"
 python-versions = "^3.9"
-content-hash = "ade861841293ccaa17a7739eaf0dc7eb43fc25f2d5c42d7204c56d58bec099db"
+content-hash = "021eae38bea8cc4911f14047fcc68d613af014b56b492e5c3219412bfbb79a33"
 
 [metadata.files]
 aiohttp = []
@@ -947,6 +955,7 @@ more-itertools = []
 multidict = []
 mypy = []
 mypy-extensions = []
+numpy = []
 openai = []
 packaging = []
 pathspec = []

@@ -12,7 +12,7 @@ import sys
 import traceback
 from typing import Any, Optional
 
-from tenacity import RetryCallState
+from tenacity import Future, RetryCallState
 
 
 class AppLogger:
@@ -23,44 +23,75 @@ class AppLogger:
     that retrieves the logger with the specified name and configures it.
     """
 
-    _logger_name = "AppLogger"  # Class variable for logger name
+    _logger_name = __name__
     logger: Optional[logging.Logger] = None
 
-    @classmethod
-    def get_logger(cls) -> logging.Logger:
-        """
-        This method retrieves a logger with the name specified in the class variable,
-        configures it, and returns it.
+    _instance = None
 
-        The logger is set to the DEBUG level. A console handler is added to the logger,
-        which also has the DEBUG level. A formatter is added to the console handler,
-        which specifies that each log message should display the time of logging,
-        the logger name, the severity level of the message, and the message itself.
+    def __new__(cls, *args: Any, **kwargs: Any) -> "AppLogger":
+        """To enforce that only one instance of AppLogger exists
+        with a specific logger name at any given time,
+        we are using the Singleton design pattern.
+
+        Returns:
+            AppLogger: The instance of AppLogger.
+        """
+        if cls._instance is None:
+            cls._instance = super().__new__(cls)
+        return cls._instance
+
+    @classmethod
+    def set_log_level(cls, log_level: int) -> None:
+        """
+        Set the log level of the existing logger and its handlers.
+
+        Args:
+            log_level (int): The desired log level.
+
+        Returns:
+            None
+        """
+        if cls.logger is not None:
+            cls.logger.setLevel(log_level)
+            for handler in cls.logger.handlers:
+                handler.setLevel(log_level)
+
+    @classmethod
+    def get_logger(
+        cls, log_level: int = logging.DEBUG, logger: Optional[logging.Logger] = None
+    ) -> logging.Logger:
+        """
+        This method retrieves a logger with given log level and default configuration.
+        Or it will set the logger to the provided logger.
+
+        Args:
+            log_level (int): The desired log level. Defaults to logging.DEBUG.
+            logger (logging.Logger): An optional pre-configured logger.
 
         Return:
             logging.Logger: Configured logger with the name specified in the class variable.
         """
-        if cls.logger is None:
+        if logger is not None:
+            cls.logger = logger
+        elif cls.logger is None:
             cls.logger = logging.getLogger(cls._logger_name)
-            cls.logger.setLevel(logging.DEBUG)
-
-            # Create console handler and set level to debug
-            console_handler = logging.StreamHandler(sys.stdout)
-            console_handler.setLevel(logging.DEBUG)
-
-            # Create formatter
-            formatter = logging.Formatter("%(asctime)s - %(name)s - %(levelname)s - %(message)s")
-
-            # Add formatter to console_handler
-            console_handler.setFormatter(formatter)
 
             # Remove any existing handlers.
-            for handler in cls.logger.handlers[:]:
-                cls.logger.removeHandler(handler)
+            for item in cls.logger.handlers[:]:
+                cls.logger.removeHandler(item)
 
-            # Add console_handler to logger
-            cls.logger.addHandler(console_handler)
+            # Create new handler, targeting docker logs, sending to the console.
+            handler = logging.StreamHandler(sys.stdout)
 
+            # Set the formatter for the handler.
+            formatter = logging.Formatter("%(asctime)s - %(name)s - %(levelname)s - %(message)s")
+            handler.setFormatter(formatter)
+
+            # Add console handler to logger
+            cls.logger.addHandler(logging.StreamHandler(sys.stdout))
+
+            # Set the log level of the existing logger and its handlers.
+            cls.set_log_level(log_level)
         return cls.logger
 
     @classmethod
@@ -92,12 +123,23 @@ class AppLogger:
         Args:
             retry_state (RetryCallState): The state of the retry attempt.
         """
+        # Initializing the log message with the current retry attempt number
         log_msg = f"Retrying for {retry_state.attempt_number} "
 
-        if retry_state.outcome is not None:
-            exception = retry_state.outcome.exception()  # type: ignore
+        # Getting the outcome of the current attempt
+        outcome: Future = retry_state.outcome
+
+        # Checking if the outcome of the current attempt is not None
+        if outcome is not None:
+            # Extracting the exception (if any) from the outcome
+            exception: Optional[BaseException] = outcome.exception()  # type: ignore
+
+            # If there was an exception, add its details to the log message
             if exception is not None:
+                # Adding the exception details to the log message
                 log_msg += f"time(s) due to: {str(exception)}"  # type: ignore
+
+                # Formatting the traceback and adding it to the log message
                 log_msg += "\n" + "".join(
                     traceback.format_exception(
                         etype=type(exception),  # type: ignore
@@ -105,4 +147,5 @@ class AppLogger:
                         tb=exception.__traceback__,  # type: ignore
                     )
                 )
+        # Sending the log message to the logger with a level of debug
         AppLogger.debug(log_msg)

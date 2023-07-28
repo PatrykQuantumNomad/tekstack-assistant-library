@@ -15,13 +15,13 @@ import pytest
 from openai.openai_object import OpenAIObject
 from pytest_mock import MockerFixture
 
+import src.openai_utils.service.openai_service as openai_service
 from src.openai_utils.exception.custom_exceptions import (
     InvalidChatCompletionError,
     InvalidCompletionError,
 )
 from src.openai_utils.model.conversation import Conversation, ConversationConfig
 from src.openai_utils.model.message import Message
-import src.openai_utils.service.openai_service as openai_service
 from src.openai_utils.service.openai_service import OpenAIService
 
 
@@ -330,13 +330,13 @@ def test_process_embedding_use_case(mocker: MockerFixture):
     text = "Your text goes here"
 
     # Call the function with the test parameters and text
-    response: OpenAIObject = OpenAIService.process_embedding(params, text)
+    response: list[dict[str, Any]] = OpenAIService.process_embedding(params, text)
 
     # Assert that the mock was called with the correct arguments
-    mock_create.assert_called_with(api_key=None, model=params["model"], input=text)
+    mock_create.assert_called_with(model=params["model"], input=text)
 
     # Assert that the function returns the correct embedding
-    assert response["data"][0]["embedding"] == [0.1, 0.2, 0.3, 0.4]
+    assert response[0]["embedding"] == [0.1, 0.2, 0.3, 0.4]
 
 
 def test_process_prompt_response_with_valid_response() -> None:
@@ -474,3 +474,33 @@ def test_process_message_response_with_invalid_choices_type():
     # When
     with pytest.raises(InvalidChatCompletionError):
         OpenAIService.process_message_response(response_invalid_choices_type)
+
+
+def test_process_embedding_response_none():
+    """Test the process_embedding_response method with a None response."""
+    with pytest.raises(InvalidChatCompletionError):
+        OpenAIService.process_embedding_response(None)
+
+
+def test_process_embedding_response_no_data():
+    """Test the process_embedding_response method with no data in the response."""
+    with pytest.raises(InvalidChatCompletionError):
+        OpenAIService.process_embedding_response({})
+
+
+def test_process_embedding_response_data_not_list():
+    """Test the process_embedding_response method with data not a list in the response."""
+    with pytest.raises(InvalidChatCompletionError):
+        OpenAIService.process_embedding_response({"data": "not a list"})
+
+
+def test_process_embedding_response_data_empty():
+    """Test the process_embedding_response method with data empty in the response."""
+    with pytest.raises(InvalidChatCompletionError):
+        OpenAIService.process_embedding_response({"data": []})
+
+
+def test_process_embedding_response_valid():
+    """Test the process_embedding_response method with valid data in the response."""
+    response: OpenAIObject = {"data": [{"a": 1}, {"b": 2}]}
+    assert OpenAIService.process_embedding_response(response) == [{"a": 1}, {"b": 2}]
