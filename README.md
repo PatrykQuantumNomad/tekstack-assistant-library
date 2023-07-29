@@ -71,3 +71,11 @@ twine upload --repository-url https://northamerica-northeast1-python.pkg.dev/tci
 ```
 poetry run stubgen -p openai_utils -o out/ && cp -rf out/* src/
 ```
+
+## Run to publish
+
+```
+poetry run stubgen -p openai_utils -o out/ && cp -rf out/* src/
+rm -rf dist && poetry build
+twine upload --repository-url https://northamerica-northeast1-python.pkg.dev/tcinc-dev/tekstack-python-repo/  dist/*
+```

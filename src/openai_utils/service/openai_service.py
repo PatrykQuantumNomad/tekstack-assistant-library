@@ -7,7 +7,7 @@ Description: This module provides utility functions to interact with the OpenAI 
 It provides functions to set parameters for the OpenAI model, process prompts,
 process messages, and create embeddings.
 """
-from typing import Any, Optional
+from typing import Any, Optional, Union
 
 import openai
 from openai.openai_object import OpenAIObject
@@ -201,14 +201,14 @@ class OpenAIService:
     @retry_configurable()
     def process_embedding(
         params: dict[str, Any],
-        text: str,
+        text: Union[str, list[str]],
     ) -> list[dict[str, Any]]:
         """Create an embedding for the given text using the specified OpenAI model.
 
         Args:
             embedding (Embedding): The 'openai' module imported from the OpenAI package.
             params (dict): Parameters for the OpenAI API.
-            text (str): The input text for which an embedding should be created.
+            text (Union[str, list[str]]): The input text for which an embedding should be created.
 
         Returns:
             OpenAIObject: An OpenAI API embedding response.

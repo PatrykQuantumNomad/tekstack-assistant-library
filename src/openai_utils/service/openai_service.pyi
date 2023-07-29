@@ -3,7 +3,7 @@ from ..model.message import Message as Message
 from ..util.connection import retry_configurable as retry_configurable
 from ..util.logger import AppLogger as AppLogger
 from openai.openai_object import OpenAIObject as OpenAIObject
-from typing import Any, Optional
+from typing import Any, Optional, Union
 
 class OpenAIService:
     @staticmethod
@@ -13,7 +13,7 @@ class OpenAIService:
     @staticmethod
     def process_message(params: dict[str, Any], messages: list[dict[str, Any]]) -> Message: ...
     @staticmethod
-    def process_embedding(params: dict[str, Any], text: str) -> list[dict[str, Any]]: ...
+    def process_embedding(params: dict[str, Any], text: Union[str, list[str]]) -> list[dict[str, Any]]: ...
     @staticmethod
     def process_embedding_response(response: Optional[OpenAIObject]) -> list[dict[str, Any]]: ...
     @staticmethod

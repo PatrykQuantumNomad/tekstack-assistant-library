@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "openai-utils"
-version = "0.1.2"
+version = "0.1.3"
 description = "OpenAI utils to help with interations with OpenAI REST API."
 authors = ["Patryk Golabek <patryk@translucentcomputing.com>"]
 readme = "README.md"
