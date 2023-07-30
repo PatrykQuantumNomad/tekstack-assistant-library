@@ -34,11 +34,7 @@ pip install poetry
 
 ## Build and Publish
 
-Build the project using poetry.
-
-```
-rm -rf dist && poetry build
-```
+### Configure tools
 
 ```
 pip install twine
@@ -60,22 +56,8 @@ Use pip conf command to configure pip.
 pip config add global.extra-index-url your-value
 ```
 
-Publish the project with twine.
+### Run build and publish
 
 ```
-twine upload --repository-url https://northamerica-northeast1-python.pkg.dev/tcinc-dev/tekstack-python-repo/  dist/*
-```
-
-## Add stubs
-
-```
-poetry run stubgen -p openai_utils -o out/ && cp -rf out/* src/
-```
-
-## Run to publish
-
-```
-poetry run stubgen -p openai_utils -o out/ && cp -rf out/* src/
-rm -rf dist && poetry build
-twine upload --repository-url https://northamerica-northeast1-python.pkg.dev/tcinc-dev/tekstack-python-repo/  dist/*
+poetry run build-and-publish
 ```

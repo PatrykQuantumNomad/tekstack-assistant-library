@@ -504,3 +504,59 @@ def test_process_embedding_response_valid():
     """Test the process_embedding_response method with valid data in the response."""
     response: OpenAIObject = {"data": [{"a": 1}, {"b": 2}]}
     assert OpenAIService.process_embedding_response(response) == [{"a": 1}, {"b": 2}]
+
+
+def test_process_embedding_get_bytes_single_string_input(mocker: MockerFixture):
+    """Test the process_embedding_get_bytes method with a valid input."""
+
+    # Create a mock for 'openai.Embedding.create'
+    mock_create = mocker.patch("openai.Embedding.create")
+
+    # Define the return value for the mock
+    mock_create.return_value = {"data": [{"embedding": [1, 2, 3]}]}
+
+    params = {"model": "blah"}
+    text = "This is a test string."
+    expected_output = b"\x00\x00\x80?\x00\x00\x00@\x00\x00@@"
+
+    assert OpenAIService.process_embedding_get_bytes(params, text) == expected_output
+
+
+def test_process_embedding_get_bytes_list_input():
+    """Test the process_embedding_get_bytes method with an invalid input."""
+    params = {"model": "blah"}
+    text = ["This is a test string.", "This is another test string."]
+    with pytest.raises(TypeError):
+        OpenAIService.process_embedding_get_bytes(params, text)
+
+
+def test_process_embedding_get_bytes_none_embedding(mocker: MockerFixture):
+    """Test the process_embedding_get_bytes method with a invalid input."""
+
+    # Create a mock for 'openai.Embedding.create'
+    mock_create = mocker.patch("openai.Embedding.create")
+
+    # Define the return value for the mock
+    mock_create.return_value = {"data": [{"embedding": None}]}
+
+    params = {"model": "blah"}
+    text = "This string results in None embedding."
+
+    with pytest.raises(ValueError):
+        OpenAIService.process_embedding_get_bytes(params, text)
+
+
+def test_process_embedding_get_bytes_non_list_embedding(mocker: MockerFixture):
+    """Test the process_embedding_get_bytes method with a invalid input."""
+
+    # Create a mock for 'openai.Embedding.create'
+    mock_create = mocker.patch("openai.Embedding.create")
+
+    # Define the return value for the mock
+    mock_create.return_value = {"data": [{"embedding": "non-list embedding"}]}
+
+    params = {"model": "blah"}
+    text = "This string results in non-list embedding."
+
+    with pytest.raises(TypeError):
+        OpenAIService.process_embedding_get_bytes(params, text)

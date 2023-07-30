@@ -9,6 +9,7 @@ process messages, and create embeddings.
 """
 from typing import Any, Optional, Union
 
+import numpy as np
 import openai
 from openai.openai_object import OpenAIObject
 
@@ -302,3 +303,35 @@ class OpenAIService:
                 if choice and "text" in choice:
                     return choice["text"]
         raise InvalidCompletionError("Invalid response from OpenAI API")
+
+    @staticmethod
+    def process_embedding_get_bytes(params: dict[str, Any], text: str) -> bytes:
+        """Create an embedding for the given text using the specified OpenAI model.
+
+        Args:
+            params (dict): Parameters for the OpenAI API.
+            text (str): The input text for which an embedding should be created.
+        Returns:
+            bytes: The embedding converted to bytes.
+
+        Raises:
+            OpenAIError: Raised when all retry attempts have failed.
+            TypeError: Raised when 'text' is a list of strings instead of a single string.
+        """
+        if isinstance(text, list):
+            raise TypeError(
+                "The 'text' parameter should be a single string, not a list of strings."
+            )
+
+        data: list[dict[str, Any]] = OpenAIService.process_embedding(params, text)
+
+        embedding = data[0].get("embedding", None)
+
+        if embedding is None:
+            raise ValueError("'embedding' is None.")
+
+        if not isinstance(embedding, list):
+            raise TypeError("'embedding' should be a list.")
+
+        result = np.array(embedding, dtype=np.float32)
+        return result.tobytes()
