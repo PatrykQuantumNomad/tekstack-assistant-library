@@ -5,8 +5,10 @@ Copyright: 2023 Translucent Computing Inc.
 
 Description: Integration test for the embedding API.
 """
+import tiktoken
 
 from openai_utils.service.openai_service import OpenAIService
+from src.openai_utils.service.token_counter_service import RequestTokenCounter
 
 MODEL = "text-embedding-ada-002"
 
@@ -45,3 +47,39 @@ def test_embedding_text_array(set_openai_key) -> None:
     assert "embedding" in response[1]
     assert response[1]["embedding"] is not None
     assert isinstance(response[1]["embedding"][1], float)
+
+
+def test_count_tokens_for_embeddings(set_openai_key) -> None:
+    """Test the counting of tokens for embeddings."""
+
+    encoding = tiktoken.get_encoding("cl100k_base")
+
+    request_token_counter = RequestTokenCounter(encoding=encoding)
+
+    params = OpenAIService.set_params(model=MODEL)
+
+    prompt = "Hello World!"
+    prompt_tokens = len(encoding.encode(prompt))
+    response = OpenAIService.execute_embeddings(params, prompt)
+
+    assert response is not None
+    assert response["usage"]["prompt_tokens"] == prompt_tokens
+    assert response["usage"]["total_tokens"] == prompt_tokens
+
+    params["input"] = prompt
+    tokens = request_token_counter.count_embeddings_request_tokens(params)
+
+    assert response["usage"]["total_tokens"] == tokens
+
+    prompt = ["Hello World!", "Goodbye World!"]
+    prompt_tokens = sum([len(encoding.encode(p)) for p in prompt])
+    response = OpenAIService.execute_embeddings(params, prompt)
+
+    assert response is not None
+    assert response["usage"]["prompt_tokens"] == prompt_tokens
+    assert response["usage"]["total_tokens"] == prompt_tokens
+
+    params["input"] = prompt
+    tokens = request_token_counter.count_embeddings_request_tokens(params)
+
+    assert response["usage"]["total_tokens"] == tokens

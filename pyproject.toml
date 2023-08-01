@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "openai-utils"
-version = "0.1.5"
+version = "0.1.6"
 description = "OpenAI utils to help with interations with OpenAI REST API."
 authors = ["Patryk Golabek <patryk@translucentcomputing.com>"]
 readme = "README.md"
@@ -14,6 +14,7 @@ openai = "^0.27"
 termcolor = "^2.3"
 tenacity = "^8.2"
 numpy = "^1.24"
+tiktoken = "^0.4"
 
 [tool.poetry.dev-dependencies]
 pytest = "^7.4"

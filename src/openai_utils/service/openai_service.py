@@ -105,12 +105,9 @@ class OpenAIService:
         return params
 
     @staticmethod
-    @retry_configurable()
-    def process_prompt(
-        params: dict[str, Any],
-        prompt: str,
-    ) -> str:
+    def process_prompt(params: dict[str, Any], prompt: str) -> str:
         """Retrieve a text completion from the OpenAI API.
+        Only one completion choices to generate for the prompt.
 
         Args:
             params (dict): Parameters for the OpenAI API.
@@ -118,6 +115,25 @@ class OpenAIService:
 
         Returns:
             str: A text completion from the OpenAI API.
+        """
+
+        # One chat completion choices to generate for each input message.
+        params["n"] = 1
+        response: OpenAIObject = OpenAIService.execute_completion(params, prompt)
+
+        return OpenAIService.process_prompt_response(response)
+
+    @staticmethod
+    @retry_configurable()
+    def execute_completion(params: dict[str, Any], prompt: Union[str, list[str]]) -> OpenAIObject:
+        """Retrieve a text completion from the OpenAI API.
+
+        Args:
+            params (dict): Parameters for the OpenAI API.
+            prompt (Union[str, list[str]]): The initial text to which the AI will respond.
+
+        Returns:
+            OpenAIObject: An OpenAIObject representing the response from the OpenAI API.
 
         Raises:
             OpenAIError: Raised when all retry attempts have failed.
@@ -151,15 +167,15 @@ class OpenAIService:
 
         AppLogger.debug("Prompt response: %s", response)
 
-        return OpenAIService.process_prompt_response(response)
+        return response
 
     @staticmethod
-    @retry_configurable()
     def process_message(
         params: dict[str, Any],
         messages: list[dict[str, Any]],
     ) -> Message:
         """Process a list of messages using the OpenAI API.
+        Only one chat completion choices to generate for the messages.
 
         Args:
             params (dict): Parameters for the OpenAI API.
@@ -167,11 +183,33 @@ class OpenAIService:
 
         Returns:
             Message: An OpenAI API message response.
+        """
+
+        # One chat completion choices to generate for each input message.
+        params["n"] = 1
+
+        response: OpenAIObject = OpenAIService.execute_chat_completion(params, messages)
+
+        return OpenAIService.process_message_response(response)
+
+    @staticmethod
+    @retry_configurable()
+    def execute_chat_completion(
+        params: dict[str, Any],
+        messages: list[dict[str, Any]],
+    ) -> OpenAIObject:
+        """Process a list of messages using the OpenAI API.
+
+        Args:
+            params (dict): Parameters for the OpenAI API.
+            messages (list): A list of dictionaries representing messages.
+
+        Returns:
+            OpenAIObject: An OpenAIObject representing the response from the OpenAI API.
 
         Raises:
             OpenAIError: Raised when all retry attempts have failed.
         """
-
         # Build dictionary of parameters
         param_dict = {
             "api_key": params.get("api_key"),
@@ -196,14 +234,30 @@ class OpenAIService:
 
         AppLogger.debug("Message response: %s", response)
 
-        return OpenAIService.process_message_response(response)
+        return response
 
     @staticmethod
-    @retry_configurable()
     def process_embedding(
         params: dict[str, Any],
         text: Union[str, list[str]],
     ) -> list[dict[str, Any]]:
+        """Create an embedding for the given text using the specified OpenAI model.
+
+        Args:
+            params (dict): Parameters for the OpenAI API.
+            text (Union[str, list[str]]): The input text for which an embedding should be created.
+
+        Returns:
+            list: An OpenAI API embeddings
+        """
+
+        response: OpenAIObject = OpenAIService.execute_embeddings(params, text)
+
+        return OpenAIService.process_embedding_response(response)
+
+    @staticmethod
+    @retry_configurable()
+    def execute_embeddings(params: dict[str, Any], text: Union[str, list[str]]) -> OpenAIObject:
         """Create an embedding for the given text using the specified OpenAI model.
 
         Args:
@@ -212,7 +266,7 @@ class OpenAIService:
             text (Union[str, list[str]]): The input text for which an embedding should be created.
 
         Returns:
-            OpenAIObject: An OpenAI API embedding response.
+            OpenAIObject: An OpenAIObject representing the response from the OpenAI API.
 
         Raises:
             OpenAIError: Raised when all retry attempts have failed.
@@ -231,7 +285,7 @@ class OpenAIService:
 
         AppLogger.debug("Embedding response: %s", response)
 
-        return OpenAIService.process_embedding_response(response)
+        return response
 
     @staticmethod
     def process_embedding_response(response: Optional[OpenAIObject]) -> list[dict[str, Any]]:
@@ -266,7 +320,7 @@ class OpenAIService:
             if not isinstance(choices, list):
                 raise InvalidChatCompletionError("Invalid completion: choices must be a list")
             if choices:
-                choice: dict[str, dict[str, str]] = choices[0]
+                choice: dict[str, dict[str, str]] = choices[0]  # Only take the first choice
                 if choice and "message" in choice:
                     message: dict[str, str] = choice["message"]
                     if message and "content" in message:
@@ -299,7 +353,7 @@ class OpenAIService:
             if not isinstance(choices, list):
                 raise InvalidCompletionError("Invalid completion: choices must be a list")
             if choices:
-                choice: dict[str, str] = choices[0]
+                choice: dict[str, str] = choices[0]  # Only take the first choice
                 if choice and "text" in choice:
                     return choice["text"]
         raise InvalidCompletionError("Invalid response from OpenAI API")

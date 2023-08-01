@@ -5,8 +5,7 @@ Copyright: 2023 Translucent Computing Inc.
 
 Description: Integration test for the prompt API.
 """
-
-from openai_utils.service.openai_service import OpenAIService
+from src.openai_utils.service.openai_service import OpenAIService
 
 MODEL = "text-davinci-003"
 
