@@ -13,6 +13,13 @@ import os
 import openai
 import pytest
 
+# import fixtures
+from .aio_client_fixtures import (
+    mock_server_echo,
+    mock_server_rate_limit,
+    mock_server_token_rate_limit,
+)
+
 ENV_PATH = "tests/integration/.env"
 
 

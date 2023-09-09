@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "openai-utils"
-version = "0.1.6"
+version = "0.1.7"
 description = "OpenAI utils to help with interations with OpenAI REST API."
 authors = ["Patryk Golabek <patryk@translucentcomputing.com>"]
 readme = "README.md"
@@ -15,12 +15,20 @@ termcolor = "^2.3"
 tenacity = "^8.2"
 numpy = "^1.24"
 tiktoken = "^0.4"
+aiohttp = "^3.8"
+aiofile = "^3.8"
+aiolimiter = "^1.1"
+marshmallow = "^3.19"
 
 [tool.poetry.dev-dependencies]
 pytest = "^7.4"
 pytest-mock = "^3.11"
 pytest-cov = "^4.1"
 pytest-xdist = "^3.3"
+pytest-asyncio = "^0.21"
+pytest-aiohttp = "^1.0"
+aioresponses = "^0.7"
+httpx = "^0.24"
 black = "^23.3"
 flake8-blind-except = "^0.2"
 flake8-debugger = "^4.1"
@@ -44,7 +52,7 @@ source = ["src"]
 
 # Additional command-line options for pytest
 [tool.pytest.ini_options]
-addopts = "-rA --log-cli-level=DEBUG -n 4 --import-mode=importlib --cov --cov-report html --cov-report term-missing"
+addopts = "-rA --log-cli-level=DEBUG -sv -n0 --import-mode=importlib --cov --cov-report html --cov-report term-missing"
 testpaths = ["tests"]
 python_files = ["test_*.py"]
 python_functions = ["test"]

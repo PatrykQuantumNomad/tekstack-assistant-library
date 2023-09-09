@@ -401,9 +401,6 @@ def test_process_prompt_response_with_invalid_choices_type():
         OpenAIService.process_prompt_response(response_invalid_choices_type)
 
 
-# -----------------------------------------------------------------------------
-
-
 def test_process_message_response_with_valid_response() -> None:
     """Test the process_message_response method with a valid response."""
     # Given
