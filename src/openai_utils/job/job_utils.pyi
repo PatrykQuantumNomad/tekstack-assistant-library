@@ -1,8 +1,6 @@
-from ..util.logger import AppLogger as AppLogger
 from _typeshed import Incomplete
 from aiohttp import ClientResponseError
 from aiolimiter import AsyncLimiter
-from dataclasses import dataclass as dataclass
 from typing import Any, Optional, Union
 
 class TokenLimiter(AsyncLimiter):
