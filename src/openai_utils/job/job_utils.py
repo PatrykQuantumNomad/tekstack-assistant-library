@@ -5,10 +5,15 @@ Author: Patryk Golabek
 Company: Translucent Computing Inc.
 Copyright: 2023 Translucent Computing Inc.
 """
+import os
+from dataclasses import dataclass
 from typing import Any, Optional, Union
 
+import textract
 from aiohttp import ClientResponseError
 from aiolimiter import AsyncLimiter
+
+from ..util.logger import AppLogger
 
 
 class TokenLimiter(AsyncLimiter):

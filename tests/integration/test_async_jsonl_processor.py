@@ -63,6 +63,8 @@ async def test_reader(sample_config: Config) -> None:
         "row_id": 1,
         "model": "gpt-3.5-turbo",
         "input": "What is the capital of France?",
+        "name": "questions.txt",
+        "chunk_id": 1,
     }
     serialized_request = schema.dumps(sample_request)
 
@@ -85,6 +87,8 @@ async def test_reader(sample_config: Config) -> None:
             "row_id": 1,
             "model": "gpt-3.5-turbo",
             "input": "What is the capital of France?",
+            "name": "questions.txt",
+            "chunk_id": 1,
         }
 
 
@@ -97,6 +101,8 @@ async def test_writer(sample_config: Config) -> None:
         "row_id": 1,
         "model": "gpt-3.5-turbo",
         "input": "What is the capital of France?",
+        "name": "questions.txt",
+        "chunk_id": 1,
         "embedding": [1.0, 2.0],
     }
 
@@ -144,6 +150,8 @@ async def test_post_payload(sample_config: Config, mock_server_echo: Awaitable[T
         "row_id": 1,
         "model": "gpt-3.5-turbo",
         "input": "What is the capital of France?",
+        "name": "questions.txt",
+        "chunk_id": 1,
     }
 
     # Initialize the processor using the provided configuration
@@ -171,6 +179,8 @@ async def test_post_payload_404_error(
         "row_id": 1,
         "model": "gpt-3.5-turbo",
         "input": "What is the capital of France?",
+        "name": "questions.txt",
+        "chunk_id": 1,
     }
 
     # Initialize the processor with the updated configuration
@@ -199,6 +209,8 @@ async def test_post_payload_429_error(
         "row_id": 1,
         "model": "gpt-3.5-turbo",
         "input": "What is the capital of France?",
+        "name": "questions.txt",
+        "chunk_id": 1,
     }
 
     # Initialize the processor with the updated configuration
@@ -272,6 +284,8 @@ async def test_post_payload_rate_limit(
         "row_id": 1,
         "model": "gpt-3.5-turbo",
         "input": "What is the capital of France?",
+        "name": "questions.txt",
+        "chunk_id": 1,
     }
 
     # Instantiate a processor to handle payload sending.

@@ -10,9 +10,8 @@ import json
 import logging
 from asyncio import Event, TimeoutError
 from typing import Any, Optional, Type
-from unittest.mock import ANY, AsyncMock, MagicMock, call, patch
+from unittest.mock import ANY, AsyncMock, MagicMock, patch
 
-import aiofile
 import pytest
 import tiktoken
 from aiolimiter import AsyncLimiter
@@ -220,7 +219,7 @@ def test_asyncjsonlprocessor_init(processor: AsyncJSONLProcessor, config: Config
 def test_asyncjsonlprocessor_init_default_logger(processor: AsyncJSONLProcessor):
     """Test the initialization of the AsyncJSONLProcessor class with a default logger."""
 
-    assert processor.logger.name == "tests.unit.test_async_jsonl_processor"
+    assert processor.logger.name == "tests.unit.jsonl_job.test_async_jsonl_processor"
 
 
 @pytest.mark.parametrize("config", [{"logger": logging.getLogger("custom_logger")}], indirect=True)
@@ -252,8 +251,20 @@ async def test_asyncjsonlprocessor_reader(processor: AsyncJSONLProcessor):
 
     # Define sample data to simulate the content of the JSONL file.
     sample_data = [
-        {"row_id": 1, "model": "gpt-3.5-turbo", "input": "What is the capital of France?"},
-        {"row_id": 2, "model": "gpt-3.5-turbo", "input": "What is the capital of Germany?"},
+        {
+            "row_id": 1,
+            "model": "gpt-3.5-turbo",
+            "input": "What is the capital of France?",
+            "name": "test.pdf",
+            "chunk_id": 1,
+        },
+        {
+            "row_id": 2,
+            "model": "gpt-3.5-turbo",
+            "input": "What is the capital of Germany?",
+            "name": "test.pdf",
+            "chunk_id": 2,
+        },
     ]
     mock_lines = [json.dumps(item) for item in sample_data]
 
@@ -269,6 +280,11 @@ async def test_asyncjsonlprocessor_reader(processor: AsyncJSONLProcessor):
     with patch("src.openai_utils.job.jsonl_job.async_open", mock_async_open):
         await processor.reader(RequestJSONLSchema())
         mock_event.set.assert_called_once()  # Assert that the end of file event is set.
+
+        # Check if there are any items in the failed_queue
+        if not processor.failed_queue.empty():
+            # You can either raise an exception or use an assert statement
+            raise Exception("There were errors during processing.")
 
     # Check that each line from the mock file was processed and added to the request queue.
     for item in sample_data:
@@ -287,7 +303,7 @@ async def test_asyncjsonlprocessor_reader_invalid_jsonl(processor: AsyncJSONLPro
 
     mock_lines = [
         "This is not a valid JSONL line.",
-        '{ "row_id": 1, "model": "gpt-3.5-turbo", "input": "What is the capital of France?" }',
+        '{ "row_id": 1, "model": "gpt-3.5-turbo", "input": "What is the capital of France?", "name": "test.pdf","chunk_id": 1}',
     ]
 
     # The mock for async_open to replace the real async file open function.
@@ -320,7 +336,16 @@ async def test_asyncjsonlprocessor_reader_invalid_jsonl(processor: AsyncJSONLPro
 async def test_asyncjsonlprocessor_reader_missing_fields(processor: AsyncJSONLProcessor):
     """Test the reader method of the AsyncJSONLProcessor class with missing field."""
 
-    mock_lines = [json.dumps({"row_id": "1", "model": "gpt-3.5-turbo"})]  # Missing 'input' field
+    mock_lines = [
+        json.dumps(
+            {
+                "row_id": "1",
+                "model": "gpt-3.5-turbo",
+                "name": "test.pdf",
+                "chunk_id": 1,
+            }
+        )
+    ]  # Missing 'input' field
 
     # The mock for async_open to replace the real async file open function.
     def mock_async_open(*args: Any, **kwargs: Any):
@@ -386,7 +411,14 @@ async def test_asyncjsonlprocessor_reader_max_queue_size(processor: AsyncJSONLPr
     """Test the max queue size of the AsyncJSONLProcessor class."""
 
     sample_data = [
-        {"row_id": i, "model": "gpt-3.5-turbo", "input": f"Question {i}?"} for i in range(5)
+        {
+            "row_id": i,
+            "model": "gpt-3.5-turbo",
+            "input": f"Question {i}?",
+            "name": "test.pdf",
+            "chunk_id": 1,
+        }
+        for i in range(5)
     ]
     mock_lines = [json.dumps(item) for item in sample_data]
 
@@ -416,12 +448,16 @@ async def test_asyncjsonlprocessor_writer(processor: AsyncJSONLProcessor):
             "row_id": 1,
             "model": "gpt-3.5-turbo",
             "input": "What is the capital of France?",
+            "name": "test.pdf",
+            "chunk_id": 1,
             "embedding": [1.0, 2.0],
         },
         {
             "row_id": 2,
             "model": "gpt-3.5-turbo",
             "input": "What is the capital of Germany?",
+            "name": "test.pdf",
+            "chunk_id": 1,
             "embedding": [1.0, 2.0],
         },
     ]
@@ -519,12 +555,16 @@ async def test_asyncjsonlprocessor_writer_failed(processor: AsyncJSONLProcessor)
             "row_id": 1,
             "model": "gpt-3.5-turbo",
             "input": "Failed request 1",
+            "name": "test.pdf",
+            "chunk_id": 1,
             "error": "Some error message 1",
         },
         {
             "row_id": 2,
             "model": "gpt-3.5-turbo",
             "input": "Failed request 2",
+            "name": "test.pdf",
+            "chunk_id": 1,
             "error": "Some error message 2",
         },
     ]
@@ -608,6 +648,8 @@ async def test_asyncjsonlprocessor_writer_failed_mixed_data(processor: AsyncJSON
         "row_id": 1,
         "model": "gpt-3.5-turbo",
         "input": "Failed request 1",
+        "name": "test.pdf",
+        "chunk_id": 1,
         "error": "Some error message 1",
     }
 
@@ -615,6 +657,8 @@ async def test_asyncjsonlprocessor_writer_failed_mixed_data(processor: AsyncJSON
         "row_id": 2,
         "model": "gpt-3.5-turbo",
         "input": "Failed request 2",
+        "name": "test.pdf",
+        "chunk_id": 1,
     }
 
     await processor.failed_queue.put(valid_data)
@@ -996,7 +1040,14 @@ async def test_asyncjsonlprocessor_consumer_process_queue_successful_request(
 
     # Assert that the result queue contains the expected response
     result = await processor.result_queue.get()
-    assert result == {"embedding": "mock_embedding", "input": "test", "model": None, "row_id": None}
+    assert result == {
+        "embedding": "mock_embedding",
+        "input": "test",
+        "model": None,
+        "row_id": None,
+        "name": None,
+        "chunk_id": None,
+    }
     assert processor.end_of_requests.is_set()
 
 
@@ -1139,6 +1190,8 @@ async def test_asyncjsonlprocessor_consumer_process_queue_multiple_successful_re
             "input": f"test_{index}",
             "model": None,
             "row_id": None,
+            "name": None,
+            "chunk_id": None,
         }
 
 
@@ -1237,7 +1290,14 @@ async def test_asyncjsonlprocessor_consumer(processor: AsyncJSONLProcessor):
 
     # Assert that the result queue contains the expected response
     result = await processor.result_queue.get()
-    assert result == {"embedding": "mock_embedding", "input": "test", "model": None, "row_id": None}
+    assert result == {
+        "embedding": "mock_embedding",
+        "input": "test",
+        "model": None,
+        "row_id": None,
+        "name": None,
+        "chunk_id": None,
+    }
     assert processor.end_of_requests.is_set()
 
 
@@ -1275,6 +1335,8 @@ async def test_asyncjsonlprocessor_retry_consumer(processor: AsyncJSONLProcessor
         "input": "test_retry",
         "model": None,
         "row_id": None,
+        "name": None,
+        "chunk_id": None,
     }
     assert processor.retry_queue.empty()
     assert processor.end_of_retries.is_set()

@@ -115,6 +115,90 @@ class AppLogger:
         if cls.logger is not None and cls.logger.isEnabledFor(logging.DEBUG):
             cls.logger.debug(message, *args, **kwargs)
 
+    @classmethod
+    def info(cls, message: str, *args: Any, **kwargs: Any) -> None:
+        """
+        Logs a info message.
+
+        If the logger has not been initialized, it initializes it.
+
+        Args:
+            message (str): The message to log.
+            *args: Additional arguments to the message.
+            **kwargs: Additional keyword arguments to the message.
+
+        Returns:
+            None
+        """
+        if cls.logger is None:
+            cls.get_logger()
+
+        if cls.logger is not None and cls.logger.isEnabledFor(logging.INFO):
+            cls.logger.info(message, *args, **kwargs)
+
+    @classmethod
+    def warning(cls, message: str, *args: Any, **kwargs: Any) -> None:
+        """
+        Logs a warning message.
+
+        If the logger has not been initialized, it initializes it.
+
+        Args:
+            message (str): The message to log.
+            *args: Additional arguments to the message.
+            **kwargs: Additional keyword arguments to the message.
+
+        Returns:
+            None
+        """
+        if cls.logger is None:
+            cls.get_logger()
+
+        if cls.logger is not None and cls.logger.isEnabledFor(logging.WARNING):
+            cls.logger.warning(message, *args, **kwargs)
+
+    @classmethod
+    def exception(cls, message: str, *args: Any, **kwargs: Any) -> None:
+        """
+        Logs a exception message.
+
+        If the logger has not been initialized, it initializes it.
+
+        Args:
+            message (str): The message to log.
+            *args: Additional arguments to the message.
+            **kwargs: Additional keyword arguments to the message.
+
+        Returns:
+            None
+        """
+        if cls.logger is None:
+            cls.get_logger()
+
+        if cls.logger is not None and cls.logger.isEnabledFor(logging.ERROR):
+            cls.logger.exception(message, *args, **kwargs)
+
+    @classmethod
+    def error(cls, message: str, *args: Any, **kwargs: Any) -> None:
+        """
+        Logs a error message.
+
+        If the logger has not been initialized, it initializes it.
+
+        Args:
+            message (str): The message to log.
+            *args: Additional arguments to the message.
+            **kwargs: Additional keyword arguments to the message.
+
+        Returns:
+            None
+        """
+        if cls.logger is None:
+            cls.get_logger()
+
+        if cls.logger is not None and cls.logger.isEnabledFor(logging.ERROR):
+            cls.logger.error(message, *args, **kwargs)
+
     @staticmethod
     def log_retry_attempt(retry_state: RetryCallState) -> None:
         """
@@ -124,7 +208,7 @@ class AppLogger:
             retry_state (RetryCallState): The state of the retry attempt.
         """
         # Initializing the log message with the current retry attempt number
-        log_msg = f"Retrying for {retry_state.attempt_number} "
+        log_msg: str = f"Retrying for {retry_state.attempt_number} "
 
         # Getting the outcome of the current attempt
         outcome: Future = retry_state.outcome

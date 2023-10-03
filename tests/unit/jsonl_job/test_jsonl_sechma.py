@@ -21,6 +21,8 @@ valid_request_data = {
     "row_id": 1,
     "model": "embedding_model",
     "input": "Hello World!",
+    "name": "text.pdf",
+    "chunk_id": 1,
 }
 
 request_data_missing_field = {
@@ -32,6 +34,8 @@ request_data_extra_field = {
     "row_id": 1,
     "model": "embedding_model",
     "input": "Hello World!",
+    "name": "text.pdf",
+    "chunk_id": 1,
     "extra_field": "unexpected",
 }
 
@@ -45,6 +49,8 @@ valid_response_data = {
     "row_id": 1,
     "model": "embedding_model",
     "input": "Hello World!",
+    "name": "text.pdf",
+    "chunk_id": 1,
     "embedding": [1.0, 2.0, 3.0],
 }
 
@@ -58,6 +64,8 @@ response_data_extra_field = {
     "row_id": 1,
     "model": "embedding_model",
     "input": "Hello World!",
+    "name": "text.pdf",
+    "chunk_id": 1,
     "embedding": [1.0, 2.0, 3.0],
     "extra_field": "unexpected",
 }
@@ -73,6 +81,8 @@ valid_failed_response_data = {
     "row_id": 1,
     "model": "embedding_model",
     "input": "Hello World!",
+    "name": "text.pdf",
+    "chunk_id": 1,
     "error": "Invalid input",
 }
 
@@ -80,12 +90,16 @@ failed_response_missing_field = {
     "row_id": 1,
     "model": "embedding_model",
     "input": "Hello World!",
+    "name": "text.pdf",
+    "chunk_id": 1,
 }
 
 failed_response_data_extra_field = {
     "row_id": 1,
     "model": "embedding_model",
     "input": "Hello World!",
+    "name": "text.pdf",
+    "chunk_id": 1,
     "error": "Invalid input",
     "extra_field": "unexpected",
 }
@@ -94,6 +108,8 @@ failed_response_data_wrong_type = {
     "row_id": "one",
     "model": "embedding_model",
     "input": "Hello World!",
+    "name": "text.pdf",
+    "chunk_id": 1,
     "error": "Invalid input",
 }
 

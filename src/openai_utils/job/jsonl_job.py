@@ -140,6 +140,23 @@ class AsyncJSONLProcessor:
                 except (json.JSONDecodeError, ValidationError) as exc:
                     self.logger.exception("Error processing line: %s. Error: %s", line, str(exc))
 
+                    # Deserialize the line into a Python dictionary without validation
+                    # to retrieve the original item and add the error message.
+                    try:
+                        item = json.loads(line.strip())
+                    except json.JSONDecodeError:
+                        item = {
+                            "row_id": 1,
+                            "model": "",
+                            "input": "",
+                            "name": "",
+                            "chunk_id": 1,
+                            "error": f"Validation errors: {str(exc)}",
+                        }
+
+                    # Put the item with the error message into the failed_queue
+                    await self.failed_queue.put(item)
+
         # Set the end_of_file event when done
         self.end_of_file.set()
 
@@ -382,6 +399,8 @@ class AsyncJSONLProcessor:
                         "row_id": request_data.get("row_id"),
                         "model": request_data.get("model"),
                         "input": request_data.get("input"),
+                        "name": request_data.get("name"),
+                        "chunk_id": request_data.get("chunk_id"),
                         "embedding": data[0]["embedding"],
                     }
 

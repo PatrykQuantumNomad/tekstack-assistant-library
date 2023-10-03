@@ -13,7 +13,7 @@ Use pyenv to create new venv
 pyenv virtualenv 3.9.12 openai-system
 ```
 
-Activate the new venv
+Activate the new ven
 
 ```
 pyenv activate openai-system

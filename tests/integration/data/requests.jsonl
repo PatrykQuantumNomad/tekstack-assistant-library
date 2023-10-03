@@ -1,5 +1,5 @@
-{"row_id": 1, "model": "text-embedding-ada-002", "input": "What is the capital of France?"}
-{"row_id": 2, "model": "text-embedding-ada-002", "input": "How far is the moon from Earth?"}
-{"row_id": 3, "model": "text-embedding-ada-002", "input": "Who wrote 'Pride and Prejudice'?"}
-{"row_id": 4, "model": "text-embedding-ada-002", "input": "What is the boiling point of water?"}
-{"row_id": 5, "model": "text-embedding-ada-002", "input": "How many continents are there?"}
+{"row_id": 1, "model": "text-embedding-ada-002", "name": "questions.txt", "chunk_id": 1,"input": "What is the capital of France?"}
+{"row_id": 2, "model": "text-embedding-ada-002", "name": "questions.txt", "chunk_id": 2,"input": "How far is the moon from Earth?"}
+{"row_id": 3, "model": "text-embedding-ada-002", "name": "questions.txt", "chunk_id": 3,"input": "Who wrote 'Pride and Prejudice'?"}
+{"row_id": 4, "model": "text-embedding-ada-002", "name": "questions.txt", "chunk_id": 4,"input": "What is the boiling point of water?"}
+{"row_id": 5, "model": "text-embedding-ada-002", "name": "questions.txt", "chunk_id": 5,"input": "How many continents are there?"}
