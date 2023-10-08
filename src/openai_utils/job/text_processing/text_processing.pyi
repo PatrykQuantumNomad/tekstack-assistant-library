@@ -1,6 +1,6 @@
 from ...util.logger import AppLogger as AppLogger
 from ..jsonl_job_schema import RequestJSONLSchema as RequestJSONLSchema
-from .registry import component_registry as component_registry
+from .registry import text_processing_component_registry as text_processing_component_registry
 from .text_processing_interface import BaseTextProcessing as BaseTextProcessing
 from _typeshed import Incomplete
 from typing import Any, Dict, Generator, Union

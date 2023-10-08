@@ -1,0 +1,102 @@
+digraph G {
+    rankdir=TB;
+    node [shape=box, style=filled, color="lightblue"];
+
+    subgraph cluster_requirements {
+        label="Primary Requirements";
+        color=lightgrey;
+
+        requirement [label="Primary Requirement"];
+        workflow [label="Complex Workflows & Task Dependencies"];
+        dataTask [label="Simple Data Tasks"];
+        dataProc [label="Advanced Data Processing"];
+        requirement -> workflow;
+        requirement -> dataTask;
+        requirement -> dataProc;
+    }
+
+    subgraph cluster_complexity {
+        label="Complexity Evaluation";
+        color=lightcoral;
+
+        scaleComplexity [label="Scale & Complexity of Operations"];
+        simpleTask [label="Simple, One-off Tasks"];
+        largeScale [label="Large-Scale, Repeated Operations"];
+        workflow -> scaleComplexity;
+        dataTask -> scaleComplexity;
+        scaleComplexity -> simpleTask;
+        scaleComplexity -> largeScale;
+    }
+
+    subgraph cluster_expertise {
+        label="Expertise & Preferences";
+        color=lightgoldenrodyellow;
+
+        expertise [label="Team's Expertise"];
+        codeBase [label="Preferred Code Base"];
+        pythonComfort [label="Python"];
+        javaPythonComfort [label="Java/Python"];
+        fusionDecision [label="Less Coding, More Configuration", shape=diamond, color="lightgreen"];
+        largeScale -> expertise;
+        dataProc -> expertise;
+        expertise -> codeBase;
+        expertise -> fusionDecision;
+        fusionDecision -> datafusion [label="Yes"];
+        fusionDecision -> codeBase [label="No"];
+        codeBase -> pythonComfort;
+        codeBase -> javaPythonComfort;
+    }
+
+    subgraph cluster_decisions {
+        label="Tool Decisions";
+        color=lightgreen;
+
+        decisionComposer [label="Choose Cloud Composer?", shape=diamond, color="lightgreen"];
+        decisionDataflow [label="Choose Dataflow?", shape=diamond, color="lightgreen"];
+        decisionFusion [label="Choose Data Fusion?", shape=diamond, color="lightgreen"];
+
+        pythonComfort -> decisionComposer;
+        javaPythonComfort -> decisionDataflow;
+        simpleTask -> decisionComposer;
+
+        decisionComposer -> composer [label="Yes", shape=ellipse];
+        decisionDataflow -> dataflow [label="Yes", shape=ellipse];
+        decisionFusion -> datafusion [label="Yes", shape=ellipse];
+    }
+
+    subgraph cluster_infra {
+        label="Infrastructure & Integrations";
+        color=lightseagreen;
+
+        infraManagement [label="Infrastructure Management Preference"];
+        serverless [label="Serverless Preference"];
+        managed [label="Managed Service Preference"];
+        integrations [label="Integration Needs"];
+        manyIntegrations [label="Many Integrations Needed"];
+        fewIntegrations [label="Few Integrations"];
+
+        decisionComposer -> infraManagement [label="No"];
+        decisionDataflow -> infraManagement [label="No"];
+        decisionFusion -> infraManagement [label="No"];
+        infraManagement -> serverless;
+        infraManagement -> managed;
+        serverless -> integrations;
+        managed -> integrations;
+        integrations -> manyIntegrations;
+        integrations -> fewIntegrations;
+    }
+
+    subgraph cluster_budget {
+        label="Budget Considerations";
+        color=lightsalmon;
+
+        budget [label="Budget Concerns?"];
+        costDecision [label="Cost Concerns", shape=diamond, color="lightgreen"];
+        end [label="Evaluate Costs", shape=ellipse, color="lightyellow"];
+
+        manyIntegrations -> budget;
+        fewIntegrations -> budget;
+        budget -> costDecision;
+        costDecision -> end;
+    }
+}

@@ -9,7 +9,7 @@ import asyncio
 
 import pytest
 
-from src.openai_utils.job.job_utils import TokenLimiter
+from src.openai_utils.job.embeddings.job_utils import TokenLimiter
 
 # Sample data for testing
 max_tokens = 100

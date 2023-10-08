@@ -1,0 +1,19 @@
+digraph G {
+    rankdir=TB;
+    
+    // Define nodes
+    Vector [label="Vector\n-vector_id\n-embedding\n-metadata", shape=record];
+    BaseVectorDatabase [label="{BaseVectorDatabase|+add_vector()\l+search_vector()}", shape=Mrecord];
+    RedisAdapter [label="{RedisAdapter|-redis_client|+add_vector()\l+search_vector()}", shape=Mrecord];
+    WeaviateAdapter [label="{WeaviateAdapter||+add_vector()\l+search_vector()}", shape=Mrecord];
+    JSONLParser [label="{JSONLParser|-file_path|+parse()}", shape=Mrecord];
+    BaserFileParser [label="{BaserFileParser||+parse()}", shape=Mrecord];
+    VectorIndexer [label="{VectorIndexer|-parser\n-database|+index()}", shape=Mrecord];
+
+    // Define relationships
+    RedisAdapter -> BaseVectorDatabase [dir=back, arrowtail=empty];
+    WeaviateAdapter -> BaseVectorDatabase [dir=back, arrowtail=empty];
+    JSONLParser -> BaserFileParser [dir=back, arrowtail=empty];
+    VectorIndexer -> BaserFileParser [label="uses"];
+    VectorIndexer -> BaseVectorDatabase [label="uses"];
+}

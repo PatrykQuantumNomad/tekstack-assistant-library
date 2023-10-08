@@ -18,10 +18,10 @@ from aiofile import AIOFile
 from aiohttp.test_utils import TestClient
 from aioresponses import aioresponses
 
-from src.openai_utils.job.job_config import Config
-from src.openai_utils.job.job_utils import CustomClientResponseError
-from src.openai_utils.job.jsonl_job import AsyncJSONLProcessor
-from src.openai_utils.job.jsonl_job_schema import RequestJSONLSchema, ResponseJSONLSchema
+from src.openai_utils.job.embeddings.job_config import Config
+from src.openai_utils.job.embeddings.job_utils import CustomClientResponseError
+from src.openai_utils.job.embeddings.jsonl_job import AsyncJSONLProcessor
+from src.openai_utils.job.embeddings.jsonl_job_schema import RequestJSONLSchema, ResponseJSONLSchema
 
 # Set up basic logging
 logging.basicConfig(level=logging.DEBUG)

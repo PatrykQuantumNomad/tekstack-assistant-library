@@ -17,15 +17,18 @@ import tiktoken
 from aiolimiter import AsyncLimiter
 from pytest import FixtureRequest
 
-from src.openai_utils.job.job_config import Config, StatusTracker
-from src.openai_utils.job.job_utils import CustomClientResponseError, TokenLimiter
-from src.openai_utils.job.jsonl_job import AsyncJSONLProcessor
-from src.openai_utils.job.jsonl_job_schema import (
+from src.openai_utils.job.embeddings.job_config import Config, StatusTracker
+from src.openai_utils.job.embeddings.job_utils import (
+    CustomClientResponseError,
+    TokenLimiter,
+)
+from src.openai_utils.job.embeddings.jsonl_job import AsyncJSONLProcessor
+from src.openai_utils.job.embeddings.jsonl_job_schema import (
     RequestJSONLSchema,
     ResponseFailedJSONLSchema,
     ResponseJSONLSchema,
 )
-from src.openai_utils.job.token_counter import RequestTokenCounter
+from src.openai_utils.job.embeddings.token_counter import RequestTokenCounter
 
 TEST_ENCODING = tiktoken.get_encoding("cl100k_base")
 
@@ -277,7 +280,7 @@ async def test_asyncjsonlprocessor_reader(processor: AsyncJSONLProcessor):
     processor.end_of_file = mock_event
 
     # Replace the real async_open with our mock.
-    with patch("src.openai_utils.job.jsonl_job.async_open", mock_async_open):
+    with patch("src.openai_utils.job.embeddings.jsonl_job.async_open", mock_async_open):
         await processor.reader(RequestJSONLSchema())
         mock_event.set.assert_called_once()  # Assert that the end of file event is set.
 
@@ -318,7 +321,7 @@ async def test_asyncjsonlprocessor_reader_invalid_jsonl(processor: AsyncJSONLPro
     with patch.object(
         processor, "logger", new_callable=MagicMock(spec=logging.Logger)
     ) as mock_logger:
-        with patch("src.openai_utils.job.jsonl_job.async_open", mock_async_open):
+        with patch("src.openai_utils.job.embeddings.jsonl_job.async_open", mock_async_open):
             await processor.reader(RequestJSONLSchema())
 
             # Check if the logger was called with the expected error messages
@@ -358,7 +361,7 @@ async def test_asyncjsonlprocessor_reader_missing_fields(processor: AsyncJSONLPr
     with patch.object(
         processor, "logger", new_callable=MagicMock(spec=logging.Logger)
     ) as mock_logger:
-        with patch("src.openai_utils.job.jsonl_job.async_open", mock_async_open):
+        with patch("src.openai_utils.job.embeddings.jsonl_job.async_open", mock_async_open):
             await processor.reader(RequestJSONLSchema())
 
             # Check if the logger was called with the expected error messages
@@ -387,7 +390,7 @@ async def test_asyncjsonlprocessor_reader_empty_file(processor: AsyncJSONLProces
     mock_event = MagicMock(spec=Event)
     processor.end_of_file = mock_event
 
-    with patch("src.openai_utils.job.jsonl_job.async_open", mock_async_open):
+    with patch("src.openai_utils.job.embeddings.jsonl_job.async_open", mock_async_open):
         await processor.reader(RequestJSONLSchema())
         assert processor.request_queue.empty()
 
@@ -426,7 +429,7 @@ async def test_asyncjsonlprocessor_reader_max_queue_size(processor: AsyncJSONLPr
     def mock_async_open(*args: Any, **kwargs: Any):
         return MockAsyncFile(mock_lines)
 
-    with patch("src.openai_utils.job.jsonl_job.async_open", mock_async_open):
+    with patch("src.openai_utils.job.embeddings.jsonl_job.async_open", mock_async_open):
         try:
             # Run the reader method with a timeout
             await asyncio.wait_for(processor.reader(RequestJSONLSchema()), timeout=1)
@@ -474,7 +477,7 @@ async def test_asyncjsonlprocessor_writer(processor: AsyncJSONLProcessor):
     def mock_async_open(*args: Any, **kwargs: Any):
         return mock_file
 
-    with patch("src.openai_utils.job.jsonl_job.async_open", mock_async_open):
+    with patch("src.openai_utils.job.embeddings.jsonl_job.async_open", mock_async_open):
         # Run the writer method for a short duration
         writer_task = asyncio.create_task(
             processor.writer(processor.result_queue, processor.output_file, ResponseJSONLSchema())
@@ -506,7 +509,7 @@ async def test_asyncjsonlprocessor_writer_invalid_data(processor: AsyncJSONLProc
     def mock_async_open(*args: Any, **kwargs: Any):
         return mock_file
 
-    with patch("src.openai_utils.job.jsonl_job.async_open", mock_async_open):
+    with patch("src.openai_utils.job.embeddings.jsonl_job.async_open", mock_async_open):
         writer_task = asyncio.create_task(
             processor.writer(processor.result_queue, processor.output_file, ResponseJSONLSchema())
         )
@@ -530,7 +533,7 @@ async def test_asyncjsonlprocessor_writer_empty_queue(processor: AsyncJSONLProce
     def mock_async_open(*args: Any, **kwargs: Any):
         return mock_file
 
-    with patch("src.openai_utils.job.jsonl_job.async_open", mock_async_open):
+    with patch("src.openai_utils.job.embeddings.jsonl_job.async_open", mock_async_open):
         with patch.object(processor.logger, "info") as mock_logger:
             writer_task = asyncio.create_task(
                 processor.writer(
@@ -580,7 +583,7 @@ async def test_asyncjsonlprocessor_writer_failed(processor: AsyncJSONLProcessor)
     def mock_async_open(*args: Any, **kwargs: Any):
         return mock_file
 
-    with patch("src.openai_utils.job.jsonl_job.async_open", mock_async_open):
+    with patch("src.openai_utils.job.embeddings.jsonl_job.async_open", mock_async_open):
         # Run the writer_failed method for a short duration
         writer_failed_task = asyncio.create_task(
             processor.writer(
@@ -670,7 +673,7 @@ async def test_asyncjsonlprocessor_writer_failed_mixed_data(processor: AsyncJSON
     def mock_async_open(*args: Any, **kwargs: Any):
         return mock_file
 
-    with patch("src.openai_utils.job.jsonl_job.async_open", mock_async_open):
+    with patch("src.openai_utils.job.embeddings.jsonl_job.async_open", mock_async_open):
         with patch.object(processor.logger, "error") as mock_logger:
             writer_failed_task = asyncio.create_task(
                 processor.writer(

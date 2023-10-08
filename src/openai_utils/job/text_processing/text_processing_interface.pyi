@@ -1,7 +1,10 @@
 import abc
 from .pdf_extractor import PDFTextExtractor as PDFTextExtractor
-from .registry import component_registry as component_registry
-from .text_chunking import FixedSizeTextChunker as FixedSizeTextChunker, OpenAITokenTextChunker as OpenAITokenTextChunker
+from .registry import text_processing_component_registry as text_processing_component_registry
+from .text_chunking import (
+    FixedSizeTextChunker as FixedSizeTextChunker,
+    OpenAITokenTextChunker as OpenAITokenTextChunker,
+)
 from .text_processing_output import LocalOutputHandler as LocalOutputHandler
 from abc import ABC, abstractmethod
 from typing import Any, Dict

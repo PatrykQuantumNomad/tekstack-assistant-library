@@ -10,7 +10,7 @@ import tiktoken
 
 from tiktoken import Encoding
 
-from src.openai_utils.job.token_counter import RequestTokenCounter
+from src.openai_utils.job.embeddings.token_counter import RequestTokenCounter
 
 
 @pytest.fixture

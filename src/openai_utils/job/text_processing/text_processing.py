@@ -10,8 +10,8 @@ import os
 from typing import Any, Dict, Generator, List, Union
 
 from ...util.logger import AppLogger
-from ..jsonl_job_schema import RequestJSONLSchema
-from .registry import component_registry
+from ..embeddings.jsonl_job_schema import RequestJSONLSchema
+from .registry import text_processing_component_registry
 from .text_processing_interface import BaseTextProcessing
 
 
@@ -32,18 +32,18 @@ class FileTextProcessing(BaseTextProcessing):
         else:
             config = config_or_file
 
-        # Fetch the extractor, chunker, and output handler from the ComponentRegistry
-        self.extractor = component_registry.get_extractor(
+        # Fetch the extractor, chunker, and output handler from the TextProcessingComponentRegistry
+        self.extractor = text_processing_component_registry.get_extractor(
             config["extractor_name"], config["extractor_config"]
         )
         if not self.extractor:
             raise ValueError(f"No text extractor registered with name: {config['extractor_name']}")
 
-        self.chunker = component_registry.get_chunker(
+        self.chunker = text_processing_component_registry.get_chunker(
             config["chunker_name"], config["chunker_config"]
         )
 
-        self.output_handler = component_registry.get_output_handler(
+        self.output_handler = text_processing_component_registry.get_output_handler(
             config["output_handler_name"], config["output_handler_config"]
         )
         if not self.output_handler:

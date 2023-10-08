@@ -12,8 +12,8 @@ from typing import Any, Dict, List
 import pytest
 from _pytest._py.path import LocalPath
 
-from src.openai_utils.job.jsonl_job_schema import RequestJSONLSchema
-from src.openai_utils.job.text_processing.registry import component_registry
+from src.openai_utils.job.embeddings.jsonl_job_schema import RequestJSONLSchema
+from src.openai_utils.job.text_processing.registry import text_processing_component_registry
 from src.openai_utils.job.text_processing.text_chunking_interface import BaseTextChunker
 from src.openai_utils.job.text_processing.text_extraction_interface import BaseTextExtractor
 from src.openai_utils.job.text_processing.text_processing import FileTextProcessing
@@ -49,9 +49,11 @@ class MockTextChunker(BaseTextChunker):
 
 
 # Register the mock components
-component_registry.register_extractor("text_processing_mock_extractor", MockTextExtractor)
-component_registry.register_chunker("text_processing_mock_chunker", MockTextChunker)
-component_registry.register_output_handler(
+text_processing_component_registry.register_extractor(
+    "text_processing_mock_extractor", MockTextExtractor
+)
+text_processing_component_registry.register_chunker("text_processing_mock_chunker", MockTextChunker)
+text_processing_component_registry.register_output_handler(
     "text_processing_mock_output_handler", LocalOutputHandler
 )
 

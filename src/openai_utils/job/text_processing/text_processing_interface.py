@@ -16,7 +16,7 @@ from typing import Any, Dict
 import yaml
 
 from .pdf_extractor import PDFTextExtractor
-from .registry import component_registry
+from .registry import text_processing_component_registry
 from .text_chunking import FixedSizeTextChunker, OpenAITokenTextChunker
 from .text_processing_output import LocalOutputHandler
 
@@ -42,10 +42,18 @@ class BaseTextProcessing(ABC):
         Currently, it registers default connectors for PDF extraction, OpenAI token chunking,
         fixed-size text chunking, and local output handling.
         """
-        component_registry.register_extractor("nexa_extractor_pdf", PDFTextExtractor)
-        component_registry.register_chunker("nexa_chunker_openai_sentance", OpenAITokenTextChunker)
-        component_registry.register_chunker("nexa_chunker_fixed_text", FixedSizeTextChunker)
-        component_registry.register_output_handler("nexa_output_local", LocalOutputHandler)
+        text_processing_component_registry.register_extractor(
+            "nexa_extractor_pdf", PDFTextExtractor
+        )
+        text_processing_component_registry.register_chunker(
+            "nexa_chunker_openai_sentence", OpenAITokenTextChunker
+        )
+        text_processing_component_registry.register_chunker(
+            "nexa_chunker_fixed_text", FixedSizeTextChunker
+        )
+        text_processing_component_registry.register_output_handler(
+            "nexa_output_local", LocalOutputHandler
+        )
 
     @abstractmethod
     def process(self, source: str) -> None:

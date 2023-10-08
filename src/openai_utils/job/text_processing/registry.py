@@ -10,7 +10,7 @@ Company: Translucent Computing Inc.
 Copyright: 2023 Translucent Computing Inc.
 """
 
-from typing import Any, ClassVar, Dict, Optional, Type
+from typing import Any, Dict, Optional, Type
 
 from ...util.logger import AppLogger
 from .text_chunking_interface import BaseTextChunker
@@ -18,28 +18,43 @@ from .text_extraction_interface import BaseTextExtractor
 from .text_processing_output_interface import BaseOutputHandler
 
 
-class ComponentRegistry:
+class TextProcessingComponentRegistry:
     """
     A registry for text processing components.
 
     This class provides methods to register custom component implementations and retrieve them
     by name. It ensures that all registered components adhere to their expected interfaces.
-
-    Attributes:
-        _extractors (Dict[str, Type[BaseTextExtractor]]): Dictionary to store registered text extractors.
-        _chunkers (Dict[str, Type[BaseTextChunker]]): Dictionary to store registered text chunkers.
-        _output_handlers (Dict[str, Type[BaseOutputHandler]]): Dictionary to store registered output handlers.
     """
 
-    _instance: Optional["ComponentRegistry"] = None
-    _extractors: ClassVar[Dict[str, Type[BaseTextExtractor]]] = {}
-    _chunkers: ClassVar[Dict[str, Type[BaseTextChunker]]] = {}
-    _output_handlers: ClassVar[Dict[str, Type[BaseOutputHandler]]] = {}
+    _instance: Optional["TextProcessingComponentRegistry"] = None
 
-    def __new__(cls):
+    def __new__(cls) -> "TextProcessingComponentRegistry":
+        """
+        Create or return the singleton instance of TextProcessingComponentRegistry.
+
+        This method ensures that only one instance of the TextProcessingComponentRegistry class
+        is created. If an instance already exists, it returns that instance.
+
+        Returns:
+            TextProcessingComponentRegistry: The singleton instance of the class.
+        """
         if cls._instance is None:
-            cls._instance = super(ComponentRegistry, cls).__new__(cls)
+            cls._instance = super(TextProcessingComponentRegistry, cls).__new__(cls)
         return cls._instance
+
+    def __init__(self):
+        """
+        Initialize the singleton instance of TextProcessingComponentRegistry.
+
+        This method initializes the dictionaries used to store registered components.
+        It ensures that the initialization only happens once for the singleton instance.
+        """
+        # Only initialize once for the singleton instance
+        if not hasattr(self, "_initialized"):
+            self._extractors: Dict[str, Type[BaseTextExtractor]] = {}
+            self._chunkers: Dict[str, Type[BaseTextChunker]] = {}
+            self._output_handlers: Dict[str, Type[BaseOutputHandler]] = {}
+            self._initialized = True
 
     def register_extractor(self, name: str, extractor_type: Type[BaseTextExtractor]) -> None:
         """
@@ -168,4 +183,4 @@ class ComponentRegistry:
 
 
 # Global instance of the registry for use throughout the application
-component_registry = ComponentRegistry()
+text_processing_component_registry = TextProcessingComponentRegistry()

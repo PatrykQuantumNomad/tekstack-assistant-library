@@ -8,7 +8,7 @@ Copyright: 2023 Translucent Computing Inc.
 import pytest
 from aiohttp.client_reqrep import RequestInfo
 
-from src.openai_utils.job.job_utils import CustomClientResponseError
+from src.openai_utils.job.embeddings.job_utils import CustomClientResponseError
 
 # Sample data for testing
 sample_request_info = RequestInfo(

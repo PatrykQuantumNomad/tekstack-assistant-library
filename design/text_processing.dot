@@ -1,0 +1,77 @@
+digraph TextExtractionDesign {
+    rankdir=TB;
+    ranksep=1.5;  // Increase spacing between ranks
+
+    // External Programming Subgraph
+    subgraph cluster_external {
+        label = "Nexa Project";
+        color = blue;
+        ETL[shape=box, style=filled, color=lightpink, label="ETL"];
+    }
+
+    // Library Subgraph
+    subgraph cluster_library {
+        label = "Nexa Text Extraction Library";
+        color = green;
+
+        // Base Classes Subgraph
+        subgraph cluster_base {
+            label = "Base Classes";
+            color = lightgray;
+
+            BaseTextChunker [shape=box, style=filled, color=lightblue, label="BaseTextChunker(ABC)"];
+            BaseTextExtractor [shape=box, style=filled, color=lightblue, label="BaseTextExtractor(ABC)"];
+            BaseTextProcessing [shape=box, style=filled, color=lightblue, label="BaseTextProcessing(ABC)"];
+            BaseOutputHandler [shape=box, style=filled, color=lightblue, label="BaseOutputHandler(ABC)"];
+        }
+
+        // Extractors Subgraph
+        subgraph cluster_extractors {
+            label = "Extractors";
+            color = lightcoral;
+
+            PDFTextExtractor [shape=box, style=filled, color=lightgreen, label="PDFTextExtractor"];
+        }
+
+        // Chunkers Subgraph
+        subgraph cluster_chunkers {
+            label = "Chunkers";
+            color = lightseagreen;
+
+            FixedSizeTextChunker [shape=box, style=filled, color=lightcyan, label="FixedSizeTextChunker"];
+            OpenAITokenTextChunker [shape=box, style=filled, color=lightcyan, label="OpenAITokenTextChunker"];
+        }
+
+        // Output Handlers Subgraph
+        subgraph cluster_output_handlers {
+            label = "Output Handlers";
+            color = goldenrodyellow;
+
+            LocalOutputHandler [shape=box, style=filled, color=lemonchiffon, label="LocalOutputHandler"];
+            GoogleStorageOutputHandler [shape=box, style=filled, color=lemonchiffon, label="GoogleStorageOutputHandler"];
+        }
+
+        TextProcessingComponentRegistry [shape=box, style=filled, color=lightblue, label="TextProcessingComponentRegistry"];
+        FileTextProcessing [shape=box, style=filled, color=lightblue, label="FileTextProcessing"];
+    
+        // Inheritance relationships
+        FixedSizeTextChunker -> BaseTextChunker;
+        OpenAITokenTextChunker -> BaseTextChunker;
+        PDFTextExtractor -> BaseTextExtractor;
+        FileTextProcessing -> BaseTextProcessing;
+        LocalOutputHandler -> BaseOutputHandler;
+        GoogleStorageOutputHandler -> BaseOutputHandler;
+    
+        // Registration relationships
+        TextProcessingComponentRegistry -> PDFTextExtractor [label="register_extractor"];
+        TextProcessingComponentRegistry -> OpenAITokenTextChunker [label="register_chunker"];
+        TextProcessingComponentRegistry -> FixedSizeTextChunker [label="register_chunker"];
+        TextProcessingComponentRegistry -> LocalOutputHandler [label="register_output_handler"];
+    
+        // Usage relationships
+        FileTextProcessing -> TextProcessingComponentRegistry [label="uses registered components"];
+    }
+
+    // External to Library Edges
+    ETL -> FileTextProcessing [label="uses"];
+}

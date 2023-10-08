@@ -8,7 +8,7 @@ Description: Integration test for the embedding API.
 import tiktoken
 
 from openai_utils.service.openai_service import OpenAIService
-from src.openai_utils.job.token_counter import RequestTokenCounter
+from src.openai_utils.job.embeddings.token_counter import RequestTokenCounter
 
 MODEL = "text-embedding-ada-002"
 
