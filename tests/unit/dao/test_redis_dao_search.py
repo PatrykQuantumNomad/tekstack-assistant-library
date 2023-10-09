@@ -41,75 +41,75 @@ def test_pipeline(redis_search_dao: SearchRedisDAO):
     redis_search_dao.client.pipeline.assert_called_once_with(transaction=True)
 
 
-def test_search_index_info(redis_search_dao: SearchRedisDAO):
-    """Tests the search_index_info method of the SearchRedisDAO object."""
+def test_index_info(redis_search_dao: SearchRedisDAO):
+    """Tests the index_info method of the SearchRedisDAO object."""
 
     # Act
-    redis_search_dao.search_index_info()
+    redis_search_dao.index_info()
 
     # Assert
     redis_search_dao.client.ft().info.assert_called_once()
     redis_search_dao.search_client.info.assert_called_once()
 
 
-def test_search_index_drop(redis_search_dao: SearchRedisDAO):
-    """Tests the search_index_drop method of the SearchRedisDAO object."""
+def test_index_drop(redis_search_dao: SearchRedisDAO):
+    """Tests the index_drop method of the SearchRedisDAO object."""
 
     # Act
-    redis_search_dao.search_index_drop(delete_documents=False)
+    redis_search_dao.index_drop(delete_documents=False)
 
     # Assert
     redis_search_dao.client.ft().dropindex.assert_called_once_with(delete_documents=False)
     redis_search_dao.search_client.dropindex.assert_called_once_with(delete_documents=False)
 
 
-def test_search_index_exists(redis_search_dao: SearchRedisDAO):
-    """Tests the search_index_exists method of the SearchRedisDAO object."""
+def test_index_exists(redis_search_dao: SearchRedisDAO):
+    """Tests the index_exists method of the SearchRedisDAO object."""
 
     # Act
-    redis_search_dao.search_index_exists()
+    redis_search_dao.index_exists()
 
     # Assert
     redis_search_dao.client.ft().info.assert_called_once()
     redis_search_dao.search_client.info.assert_called_once()
 
 
-def test_search_index_exists_response_error(redis_search_dao: SearchRedisDAO):
-    """Tests the search_index_exists method when ResponseError is raised."""
+def test_index_exists_response_error(redis_search_dao: SearchRedisDAO):
+    """Tests the index_exists method when ResponseError is raised."""
 
     # Arrange
     redis_search_dao.search_client.info = MagicMock(side_effect=ResponseError)
 
     # Act
-    result = redis_search_dao.search_index_exists()
+    result = redis_search_dao.index_exists()
 
     # Assert
     assert result is False
     redis_search_dao.search_client.info.assert_called_once()
 
 
-def test_search_index_exists_no_error(redis_search_dao: SearchRedisDAO):
-    """Tests the search_index_exists method when no error is raised."""
+def test_index_exists_no_error(redis_search_dao: SearchRedisDAO):
+    """Tests the index_exists method when no error is raised."""
 
     # Arrange
     redis_search_dao.search_client.info = MagicMock()
 
     # Act
-    result = redis_search_dao.search_index_exists()
+    result = redis_search_dao.index_exists()
 
     # Assert
     assert result is True
     redis_search_dao.search_client.info.assert_called_once()
 
 
-def test_search_index_create(redis_search_dao: SearchRedisDAO):
-    """Tests the search_index_create method of the SearchRedisDAO object."""
+def test_index_create(redis_search_dao: SearchRedisDAO):
+    """Tests the index_create method of the SearchRedisDAO object."""
 
     # Arrange
     fields = [TextField("field1"), NumericField("field2")]
 
     # Act
-    redis_search_dao.search_index_create(fields=fields, no_term_offsets=True, no_field_flags=True)
+    redis_search_dao.index_create(fields=fields, no_term_offsets=True, no_field_flags=True)
 
     # Assert
     redis_search_dao.search_client.create_index.assert_called_once_with(

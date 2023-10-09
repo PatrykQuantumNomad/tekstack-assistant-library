@@ -9,9 +9,11 @@ Fixtures have explicit names and are activated by declaring them in your test fu
 as input arguments.
 """
 import os
+from typing import Generator
 
 import openai
 import pytest
+from testcontainers.redis import RedisContainer
 
 # import fixtures
 from .aio_client_fixtures import (
@@ -43,3 +45,10 @@ def set_openai_key(load_dotenv) -> None:
     openai.api_key = os.getenv("OPENAI_API_KEY")
     if openai.api_key is None:
         raise Exception("OPENAI_API_KEY is not set in the environment variables.")
+
+
+@pytest.fixture(scope="module")
+def redis_container() -> Generator[RedisContainer, None, None]:
+    """Fixture to setup and teardown Redis container"""
+    with RedisContainer(image="redis/redis-stack:latest") as get_redis_container:
+        yield get_redis_container

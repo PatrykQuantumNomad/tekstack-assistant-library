@@ -1,29 +1,19 @@
 """
 Integration Tests for RedisDAO using a local Redis container.
 
-This module contains integration tests for the RedisDAO class. It uses the testcontainers
-library to spin up a local Redis instance inside a Docker container. The tests ensure that
-the RedisDAO methods interact correctly with the Redis instance.
+This module contains integration tests for the RedisDAO class. 
+It uses the testcontainers library to spin up a local Redis
+instance inside a Docker container.
 
 Author: Patryk Golabek
 Company: Translucent Computing Inc.
 Copyright: 2023 Translucent Computing Inc.
 """
-
-from typing import Generator
-
 import pytest
 from testcontainers.redis import RedisContainer
 
 from src.openai_utils.dao.redis_dao import RedisDAO
 from src.openai_utils.dao.redis_dao_factory import RedisDAOFactory
-
-
-@pytest.fixture(scope="module")
-def redis_container() -> Generator[RedisContainer, None, None]:
-    """Fixture to setup and teardown Redis container"""
-    with RedisContainer(image="redis/redis-stack:latest") as get_redis_container:
-        yield get_redis_container
 
 
 @pytest.fixture(scope="module")
@@ -37,7 +27,7 @@ def redis_dao(redis_container: RedisContainer) -> RedisDAO:
     max_connections = 10  # Arbitrary number, adjust as needed
 
     # Using the RedisDAOFactory to create the connection pool
-    dao = RedisDAOFactory.create_with_new_pool(
+    dao = RedisDAOFactory.create_redis_dao(
         dao_type="redis",
         host=host,
         port=port,

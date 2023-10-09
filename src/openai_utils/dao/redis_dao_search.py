@@ -6,7 +6,7 @@ Author: Patryk Golabek
 Company: Translucent Computing Inc.
 Copyright: 2023 Translucent Computing Inc.
 """
-from typing import Any, Optional, Union
+from typing import Any, Dict, Optional, Union
 
 from redis import ConnectionPool, Redis
 from redis.commands.search import Search
@@ -79,7 +79,7 @@ class SearchRedisDAO:
         """
         return self.client.pipeline(transaction=transaction)
 
-    def search_index_info(self) -> dict[str, Any]:
+    def index_info(self) -> dict[str, Any]:
         """Get information about the search index.
 
         Returns:
@@ -87,7 +87,7 @@ class SearchRedisDAO:
         """
         return self.search_client.info()
 
-    def search_index_drop(self, delete_documents: bool = False) -> bool:
+    def index_drop(self, delete_documents: bool = False) -> bool:
         """
         Drops the search index associated with the client.
 
@@ -110,7 +110,7 @@ class SearchRedisDAO:
         """
         return self.search_client.dropindex(delete_documents=delete_documents)
 
-    def search_index_exists(self) -> bool:
+    def index_exists(self) -> bool:
         """
         Checks if the index exists in Redis.
 
@@ -118,12 +118,12 @@ class SearchRedisDAO:
             bool: True if the index exists, False otherwise.
         """
         try:
-            self.search_index_info()
+            self.index_info()
             return True
         except ResponseError:
             return False
 
-    def search_index_create(
+    def index_create(
         self,
         fields: list[Union[TextField, NumericField]],
         no_term_offsets: bool = False,
@@ -173,7 +173,7 @@ class SearchRedisDAO:
             skip_initial_scan=skip_initial_scan,
         )
 
-    def search_index_search(
+    def index_search(
         self,
         query: Union[str, Query],
         query_params: Optional[dict[str, Union[str, int, float]]] = None,
@@ -191,3 +191,35 @@ class SearchRedisDAO:
             Result: The result of the search query.
         """
         return self.search_client.search(query, query_params)
+
+    def list_indexes(self) -> list[str]:
+        """
+        List all the indexes present in the Redis instance.
+
+        Returns:
+            list[str]: A list of index names.
+        """
+        return self.client.execute_command("FT._LIST")
+
+    def add_document(self, doc_id: str, fields: Dict[str, Any]) -> bool:
+        """
+        Adds a document to the search index.
+
+        Args:
+            doc_id (str): The unique identifier for the document.
+            fields (Dict[str, Any]): The fields of the document.
+
+        Returns:
+            bool: True if the document was added successfully, False otherwise.
+        """
+        try:
+            # Use the hset method to add the document as a hash to Redis
+            result = self.client.hset(doc_id, mapping=fields)
+
+            # The hset method returns the number of fields that were added.
+            # If this number is greater than 0, it means the document was added successfully.
+            return result > 0
+        except ResponseError as e:
+            # Handle specific errors if needed, or log them
+            print(f"Error adding document: {e}")
+            return False
