@@ -24,7 +24,13 @@ class RedisDAOFactory:
 
     @classmethod
     def get_connection_pool(
-        cls, host: str, port: int, db: int, password: str, max_connections: int
+        cls,
+        host: str,
+        port: int,
+        db: int,
+        password: str,
+        max_connections: int,
+        decode_responses: bool = True,
     ) -> ConnectionPool:
         """Create and return a Redis connection pool if it doesn't exist,
         otherwise return the existing one.
@@ -46,7 +52,7 @@ class RedisDAOFactory:
                     port=port,
                     db=db,
                     password=password,
-                    decode_responses=True,
+                    decode_responses=decode_responses,
                     max_connections=max_connections,
                 )
             except RedisError as exc:
@@ -63,7 +69,10 @@ class RedisDAOFactory:
 
     @classmethod
     def _choose_dao(
-        cls, dao_type: str, connection_pool: ConnectionPool, search_index_name: Optional[str] = None
+        cls,
+        dao_type: str,
+        connection_pool: ConnectionPool,
+        search_index_name: Optional[str] = None,
     ) -> Union[RedisDAO, JSONRedisDAO, SearchRedisDAO]:
         """
         Choose and return the appropriate DAO based on the dao_type.
@@ -87,7 +96,8 @@ class RedisDAOFactory:
             if search_index_name is None:
                 raise ValueError("Search index name not provided.")
             return SearchRedisDAO(
-                connection_pool=connection_pool, search_index_name=search_index_name
+                connection_pool=connection_pool,
+                search_index_name=search_index_name,
             )
 
         raise ValueError(
@@ -131,6 +141,7 @@ class RedisDAOFactory:
         password: str,
         max_connections: int,
         search_index_name: Optional[str] = None,
+        decode_responses: bool = True,
     ) -> Union[RedisDAO, JSONRedisDAO, SearchRedisDAO]:
         """
         Create and return a new DAO object using a new connection pool or existing one.
@@ -145,6 +156,7 @@ class RedisDAOFactory:
             max_connections (int): Max connections for Redis.
             search_index_name (Optional[str], optional): The name of the index used by the Search
                 client. If not provided, the Search client will not be initialized.
+            decode_responses (bool, optional): Whether to decode responses from Redis.
 
         Raises:
             ValueError: If an invalid dao_type is provided.
@@ -152,6 +164,8 @@ class RedisDAOFactory:
         Returns:
             Union[RedisDAO, JSONRedisDAO, SearchRedisDAO]: DAO object based on the specified type.
         """
-        connection_pool = cls.get_connection_pool(host, port, db, password, max_connections)
+        connection_pool = cls.get_connection_pool(
+            host, port, db, password, max_connections, decode_responses
+        )
 
         return cls._choose_dao(dao_type, connection_pool, search_index_name)

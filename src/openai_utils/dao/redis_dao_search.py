@@ -10,7 +10,8 @@ from typing import Any, Dict, Optional, Union
 
 from redis import ConnectionPool, Redis
 from redis.commands.search import Search
-from redis.commands.search.field import NumericField, TextField
+from redis.commands.search.field import Field
+from redis.commands.search.indexDefinition import IndexDefinition
 from redis.commands.search.query import Query
 from redis.commands.search.result import Result
 from redis.exceptions import ResponseError
@@ -64,21 +65,6 @@ class SearchRedisDAO:
         """
         return self._search_index_name
 
-    def pipeline(
-        self,
-        transaction: bool = True,
-    ):
-        """
-        Create a new pipeline.
-
-        Args:
-            transaction (bool, optional): Whether to use a transaction or not. Defaults to True.
-
-        Returns:
-            Redis.pipeline: A new pipeline object.
-        """
-        return self.client.pipeline(transaction=transaction)
-
     def index_info(self) -> dict[str, Any]:
         """Get information about the search index.
 
@@ -125,52 +111,22 @@ class SearchRedisDAO:
 
     def index_create(
         self,
-        fields: list[Union[TextField, NumericField]],
-        no_term_offsets: bool = False,
-        no_field_flags: bool = False,
-        stopwords: Optional[list[str]] = None,
-        max_text_fields: bool = False,
-        temporary: Optional[int] = None,
-        no_highlight: bool = False,
-        no_term_frequencies: bool = False,
-        skip_initial_scan: bool = False,
+        fields: list[Field],
+        definition: Optional[IndexDefinition] = None,
     ) -> bool:
         """
         Create an index in Redis.
 
         Args:
-            fields (list[Union[TextField, NumericField]]): List of TextField
+            fields (list[Union[TextField, NumericField,VectorField]]): List of TextField
                 or NumericField objects.
-            no_term_offsets (bool, optional): If True, term offsets will not be saved in the index.
-            no_field_flags (bool, optional): If True, field flags that allow searching in specific
-                fields will not be saved.
-            stopwords (Optional[list[str]], optional): If not None, the index is created with this
-                custom stopword list. The list can be empty.
-            max_text_fields (bool, optional): If True, indexes will be encoded as if there were
-                more than 32 text fields which allows you to add additional fields (beyond 32).
-            temporary (Optional[int], optional): Create a lightweight temporary index which will
-                expire after the specified period of inactivity (in seconds). The internal idle
-                timer is reset whenever the index is searched or added to.
-            no_highlight (bool, optional): If True, highlighting support is disabled. Also implied
-                by no_term_offsets.
-            no_term_frequencies (bool, optional): If True, the term frequencies are not saved
-                in the index.
-            skip_initial_scan (bool, optional): If True, the initial scan and index is
-                not performed.
-
+            definition (bool, optional): Index definition. Defaults to None.
         Returns:
             None
         """
         return self.search_client.create_index(
             fields,
-            no_term_offsets=no_term_offsets,
-            no_field_flags=no_field_flags,
-            stopwords=stopwords,
-            max_text_fields=max_text_fields,
-            temporary=temporary,
-            no_highlight=no_highlight,
-            no_term_frequencies=no_term_frequencies,
-            skip_initial_scan=skip_initial_scan,
+            definition=definition,
         )
 
     def index_search(
@@ -223,3 +179,15 @@ class SearchRedisDAO:
             # Handle specific errors if needed, or log them
             print(f"Error adding document: {e}")
             return False
+
+    def batch_indexer(self, chunk_size: int = 1000) -> Search.BatchIndexer:
+        """
+        Index a chunk of documents in batches.
+
+        Args:
+            chunk_size (int, optional): The number of documents to index in each batch. Defaults to 1000.
+
+        Returns:
+            Search.BatchIndexer: The batch indexer instance.
+        """
+        return self.search_client.batch_indexer(chunk_size=chunk_size)

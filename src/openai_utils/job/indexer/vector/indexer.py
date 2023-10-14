@@ -9,7 +9,7 @@ Copyright: 2023 Translucent Computing Inc.
 """
 
 from abc import ABC, abstractmethod
-from typing import cast, List
+from typing import List, cast
 
 from ....model.index import Vector
 from ....util.logger import AppLogger
@@ -21,23 +21,17 @@ class BaseVectorDatabase(ABC):
     """Abstract base class for vector databases."""
 
     @abstractmethod
-    def add_vector(self, vector: Vector) -> None:
-        """Add a vector to the database.
+    def setup(self) -> None:
+        """Setup the database before indexing."""
 
-        Args:
-            vector (Vector): The vector to add.
-        """
         raise NotImplementedError("Subclasses must implement this method.")
 
     @abstractmethod
-    def search_vector(self, text: str) -> List[Vector]:
-        """Search for vectors in the database.
+    def add_vectors(self, vectors: List[Vector]) -> None:
+        """Add a list of vector to the database.
 
         Args:
-            text (str): The query text.
-
-        Returns:
-            List[Vector]: List of matching vectors.
+            vectors (List[Vector]): The list of vectors to add.
         """
         raise NotImplementedError("Subclasses must implement this method.")
 
@@ -83,11 +77,19 @@ class VectorIndexer(BaseIndexer):
         """
 
         try:
+            # Parse vectors from the file
             vectors: List[Vector] = cast(List[Vector], self.parser.parse())
-            for vector in vectors:
-                self.database.add_vector(vector)
 
-            AppLogger.info("Indexed %d vectors", len(vectors))
+            if len(vectors) > 0:
+                # Setup the database
+                self.database.setup()
+
+                # Index vectors into the database
+                self.database.add_vectors(vectors)
+
+                AppLogger.info("Indexed %d vectors", len(vectors))
+            else:
+                AppLogger.info("No vectors to index")
         except Exception as exc:
             AppLogger.exception("Failed to index vectors due to error: %s", str(exc))
             raise exc

@@ -32,15 +32,6 @@ def redis_search_dao() -> SearchRedisDAO:
     return search_dao
 
 
-def test_pipeline(redis_search_dao: SearchRedisDAO):
-    """Tests the pipeline method of the SearchRedisDAO object."""
-    # Act
-    redis_search_dao.pipeline(transaction=True)
-
-    # Assert
-    redis_search_dao.client.pipeline.assert_called_once_with(transaction=True)
-
-
 def test_index_info(redis_search_dao: SearchRedisDAO):
     """Tests the index_info method of the SearchRedisDAO object."""
 
@@ -109,17 +100,7 @@ def test_index_create(redis_search_dao: SearchRedisDAO):
     fields = [TextField("field1"), NumericField("field2")]
 
     # Act
-    redis_search_dao.index_create(fields=fields, no_term_offsets=True, no_field_flags=True)
+    redis_search_dao.index_create(fields=fields)
 
     # Assert
-    redis_search_dao.search_client.create_index.assert_called_once_with(
-        fields,
-        no_term_offsets=True,
-        no_field_flags=True,
-        stopwords=None,
-        max_text_fields=False,
-        temporary=None,
-        no_highlight=False,
-        no_term_frequencies=False,
-        skip_initial_scan=False,
-    )
+    redis_search_dao.search_client.create_index.assert_called_once_with(fields, definition=None)

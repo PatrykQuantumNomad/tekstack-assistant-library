@@ -5,9 +5,12 @@ Copyright: 2023 Translucent Computing Inc.
 
 Description: Integration test for the embedding API.
 """
-import tiktoken
+import json
+import os
 
+import tiktoken
 from openai_utils.service.openai_service import OpenAIService
+
 from src.openai_utils.job.embeddings.token_counter import RequestTokenCounter
 
 MODEL = "text-embedding-ada-002"
@@ -32,6 +35,11 @@ def test_embedding_text_array(set_openai_key) -> None:
     params = OpenAIService.set_params(model=MODEL)
 
     response = OpenAIService.process_embedding(params, ["Hello World!", "Goodbye World!"])
+
+    output_file = os.path.join(os.path.dirname(__file__), "data", "hello_world.json")
+
+    with open(output_file, "w", encoding="utf-8") as jsonl_outfile:
+        json.dump(response, jsonl_outfile, indent=4)
 
     assert isinstance(response, list)
     assert len(response) == 2
