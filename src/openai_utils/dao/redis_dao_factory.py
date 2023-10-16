@@ -43,7 +43,7 @@ class RedisDAOFactory:
             max_connections (int): Max connections for Redis.
 
         Returns:
-            Redis connection pool object.
+            ConnectionPool: Redis connection pool object.
         """
         if cls._connection_pool is None:
             try:
@@ -54,6 +54,7 @@ class RedisDAOFactory:
                     password=password,
                     decode_responses=decode_responses,
                     max_connections=max_connections,
+                    protocol=3,  # Using protocol 3 with version 5 or Redis lib.
                 )
             except RedisError as exc:
                 # Assuming AppLogger is imported and set up correctly

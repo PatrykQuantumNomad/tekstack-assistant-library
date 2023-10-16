@@ -16,6 +16,7 @@ from collections import defaultdict
 from typing import Awaitable, Callable, DefaultDict
 
 import pytest
+import pytest_asyncio
 from aiohttp import web
 from aiohttp.test_utils import TestClient
 from aiohttp.web_app import Application
@@ -25,7 +26,7 @@ logging.basicConfig(level=logging.DEBUG)
 logger = logging.getLogger(__name__)
 
 
-@pytest.fixture
+@pytest_asyncio.fixture
 async def mock_server_echo(
     aiohttp_client: Callable[[Application], Awaitable[TestClient]]
 ) -> TestClient:
@@ -99,7 +100,7 @@ async def mock_server_echo(
     return await aiohttp_client(app)
 
 
-@pytest.fixture
+@pytest_asyncio.fixture
 async def mock_server_rate_limit(
     aiohttp_client: Callable[[Application], Awaitable[TestClient]],
     rate_limit_config: dict[str, float],
@@ -167,7 +168,7 @@ async def mock_server_rate_limit(
     return await aiohttp_client(app)
 
 
-@pytest.fixture
+@pytest_asyncio.fixture
 async def mock_server_token_rate_limit(
     aiohttp_client: Callable[[Application], Awaitable[TestClient]],
     token_limit_config: dict[str, float],

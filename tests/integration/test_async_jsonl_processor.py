@@ -10,7 +10,6 @@ import json
 import logging
 import os
 import tempfile
-from typing import Awaitable
 
 import pytest
 import tiktoken
@@ -133,17 +132,14 @@ async def test_writer(sample_config: Config) -> None:
 
 
 @pytest.mark.asyncio
-async def test_post_payload(sample_config: Config, mock_server_echo: Awaitable[TestClient]) -> None:
+async def test_post_payload(sample_config: Config, mock_server_echo: TestClient) -> None:
     """
     Test that the post_payload method sends a request to a mock server
     and receives the expected response.
     """
 
-    # Retrieve the test client from the mock server
-    client: TestClient = await mock_server_echo
-
     # Update the sample_config with the mock server's endpoint URL
-    sample_config.url = client.make_url("/post").human_repr()
+    sample_config.url = mock_server_echo.make_url("/post").human_repr()
 
     # Define a sample payload to send to the mock server
     sample_payload = {
@@ -158,21 +154,18 @@ async def test_post_payload(sample_config: Config, mock_server_echo: Awaitable[T
     processor = AsyncJSONLProcessor(sample_config)
 
     # Use the client's session to send the sample payload to the mock server
-    response = await processor.post_payload(client.session, sample_payload)
+    response = await processor.post_payload(mock_server_echo.session, sample_payload)
 
     # Assert that the received response matches the original sample payload
     assert response["json"] == sample_payload
 
 
 @pytest.mark.asyncio
-async def test_post_payload_404_error(
-    sample_config: Config, mock_server_echo: Awaitable[TestClient]
-) -> None:
+async def test_post_payload_404_error(sample_config: Config, mock_server_echo: TestClient) -> None:
     """Test that the post_payload method handles a 404 error appropriately."""
 
     # Update the sample_config with the mock server's 404 endpoint URL
-    client: TestClient = await mock_server_echo
-    sample_config.url = client.make_url("/status/404").human_repr()
+    sample_config.url = mock_server_echo.make_url("/status/404").human_repr()
 
     # Define a sample payload
     sample_payload = {
@@ -188,21 +181,18 @@ async def test_post_payload_404_error(
 
     # Attempt to post the payload and expect a CustomClientResponseError to be raised
     with pytest.raises(CustomClientResponseError) as exc_info:
-        await processor.post_payload(client.session, sample_payload)
+        await processor.post_payload(mock_server_echo.session, sample_payload)
 
     # Assert that the raised exception has the expected 404 status code
     assert exc_info.value.status == 404
 
 
 @pytest.mark.asyncio
-async def test_post_payload_429_error(
-    sample_config: Config, mock_server_echo: Awaitable[TestClient]
-) -> None:
+async def test_post_payload_429_error(sample_config: Config, mock_server_echo: TestClient) -> None:
     """Test that the post_payload method handles a 429 error appropriately."""
 
     # Update the sample_config with the mock server's 429 endpoint URL
-    client: TestClient = await mock_server_echo
-    sample_config.url = client.make_url("/status/429").human_repr()
+    sample_config.url = mock_server_echo.make_url("/status/429").human_repr()
 
     # Define a sample payload
     sample_payload = {
@@ -218,7 +208,7 @@ async def test_post_payload_429_error(
 
     # Attempt to post the payload and expect a CustomClientResponseError to be raised
     with pytest.raises(CustomClientResponseError) as exc_info:
-        await processor.post_payload(client.session, sample_payload)
+        await processor.post_payload(mock_server_echo.session, sample_payload)
 
     # Assert that the raised exception has the expected 429 status code
     assert exc_info.value.status == 429
@@ -228,7 +218,7 @@ async def test_post_payload_429_error(
 @pytest.mark.asyncio
 async def test_post_payload_rate_limit(
     sample_config: Config,
-    mock_server_rate_limit: Awaitable[TestClient],
+    mock_server_rate_limit: TestClient,
     rate_limit_config: dict[str, float],
 ) -> None:
     """
@@ -249,12 +239,8 @@ async def test_post_payload_rate_limit(
     - The post_payload method should correctly handle rate limits and only make a permissible
         number of requests within the specified rate_limit_window.
     """
-
-    # Acquire a TestClient instance connected to the mock rate-limiting server.
-    client: TestClient = await mock_server_rate_limit
-
     # Adjust the sample_config's target URL to the mock server's "/rate-limit" endpoint.
-    sample_config.url = client.make_url("/rate-limit").human_repr()
+    sample_config.url = mock_server_rate_limit.make_url("/rate-limit").human_repr()
 
     # Extract the rate limit configuration values from the provided parameter.
     rate_limit_window = rate_limit_config["rate_limit_window"]
@@ -296,7 +282,7 @@ async def test_post_payload_rate_limit(
     # Simulate sending multiple requests to test the rate-limit handling logic.
     for _ in range(int(total_client_requests)):
         try:
-            await processor.post_payload(client.session, sample_payload)
+            await processor.post_payload(mock_server_rate_limit.session, sample_payload)
         except CustomClientResponseError as exc:
             if exc.status == 429:  # Rate Limit Exceeded HTTP status code
                 errors += 1
@@ -318,14 +304,13 @@ async def test_post_payload_rate_limit(
 @pytest.mark.asyncio
 async def test_post_payload_token_rate_limit(
     sample_config: Config,
-    mock_server_token_rate_limit: Awaitable[TestClient],
+    mock_server_token_rate_limit: TestClient,
     token_limit_config: dict[str, float],
 ) -> None:
     """Test that the post_payload method respects the token rate limit."""
 
     # Set up the client and update the config with the mock server's URL
-    client: TestClient = await mock_server_token_rate_limit
-    sample_config.url = client.make_url("/token-rate-limit").human_repr()
+    sample_config.url = mock_server_token_rate_limit.make_url("/token-rate-limit").human_repr()
 
     # Extract the rate limit configuration values from the provided parameter.
     tokens_limit: float = token_limit_config["token_limit"]
@@ -352,7 +337,7 @@ async def test_post_payload_token_rate_limit(
     # Keep sending requests until we hit the token rate limit
     while requests_sent < max_requests:
         try:
-            await processor.post_payload(client.session, sample_payload)
+            await processor.post_payload(mock_server_token_rate_limit.session, sample_payload)
             requests_sent += 1
         except CustomClientResponseError as exc:
             if exc.status == 429:

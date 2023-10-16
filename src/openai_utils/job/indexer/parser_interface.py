@@ -5,26 +5,26 @@ specific file parser implementations, ensuring a consistent interface and behavi
 file types.
 """
 from abc import ABC, abstractmethod
-from typing import List
+from typing import AsyncGenerator, List
 
 from ...model.index import BaseIndex
 
 
 class BaseFileParser(ABC):
     """
-    Abstract base class for file parsers.
+    Abstract base class for asynchronous file parsers.
 
     This class provides the structure for specific file parser implementations.
-    Parsers are responsible for extracting indexable objects from files.
+    Parsers are responsible for extracting indexable objects from files in an asynchronous manner.
     """
 
     @abstractmethod
-    def parse(self) -> List[BaseIndex]:
+    async def parse(self) -> AsyncGenerator[List[BaseIndex], None]:
         """
-        Parse the file and return a list of indexable objects.
+        Asynchronously parse the file and yield lists of indexable objects.
 
-        Returns:
-            List[BaseIndex]: List of indexable objects extracted from the file.
+        Yields:
+            List[BaseIndex]: A list of indexable objects extracted from a portion of the file.
 
         Raises:
             NotImplementedError: If the method is not implemented by a subclass.

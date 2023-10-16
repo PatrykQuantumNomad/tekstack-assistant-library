@@ -9,12 +9,14 @@ Copyright: 2023 Translucent Computing Inc.
 from typing import Any, Dict, Optional, Union
 
 from redis import ConnectionPool, Redis
+from redis.asyncio import Redis as AsyncRedis
 from redis.commands.search import Search
 from redis.commands.search.field import Field
 from redis.commands.search.indexDefinition import IndexDefinition
 from redis.commands.search.query import Query
-from redis.commands.search.result import Result
 from redis.exceptions import ResponseError
+
+from ..util.logger import AppLogger
 
 
 class SearchRedisDAO:
@@ -29,15 +31,22 @@ class SearchRedisDAO:
         _search_index_name (Optional[str]): The name of the search index.
     """
 
-    def __init__(self, connection_pool: ConnectionPool, search_index_name: str):
+    def __init__(
+        self, connection_pool: ConnectionPool, search_index_name: str, async_client: bool = False
+    ):
         """
         Initialize the Redis Search DAO with a connection pool and an optional search index name.
 
         Args:
             connection_pool (ConnectionPool): The connection pool to use with the Redis client.
             search_index_name (str): The name of the index used by the Search client.
+            async_client (bool, optional): If set to True, the Redis client will be an
+                AsyncRedis client. Defaults to False.
         """
-        self.client = Redis(connection_pool=connection_pool)
+        if not async_client:
+            self.client = Redis(connection_pool=connection_pool)
+        else:
+            self.client = AsyncRedis(connection_pool=connection_pool)
 
         if search_index_name is None:  # type: ignore
             raise ValueError("Search index name required.")
@@ -133,7 +142,7 @@ class SearchRedisDAO:
         self,
         query: Union[str, Query],
         query_params: Optional[dict[str, Union[str, int, float]]] = None,
-    ) -> Result:
+    ) -> Dict[str, Any]:
         """
         Executes a search query on the search index and returns the result.
 
@@ -144,7 +153,7 @@ class SearchRedisDAO:
                 'current_page', etc. Defaults to None.
 
         Returns:
-            Result: The result of the search query.
+            Dict: The result of the search query.
         """
         return self.search_client.search(query, query_params)
 
@@ -157,37 +166,44 @@ class SearchRedisDAO:
         """
         return self.client.execute_command("FT._LIST")
 
-    def add_document(self, doc_id: str, fields: Dict[str, Any]) -> bool:
+    def add_document(
+        self,
+        doc_id: str,
+        fields: Dict[str, Any],
+        replace: bool = False,
+        partial: bool = False,
+        language: Optional[str] = "English",
+    ) -> bool:
         """
         Adds a document to the search index.
 
         Args:
             doc_id (str): The unique identifier for the document.
             fields (Dict[str, Any]): The fields of the document.
+            replace (bool, optional): If set to True, and the document already is in the index,
+                        we perform an update and reindex the document
+            partial (bool, optional): If set to True, the fields specified will be added to the
+                        existing document.
+                        This has the added benefit that any fields specified
+                        with `no_index`
+                        will not be reindexed again. Implies `replace`
+            language (Optional[str], optional): The Specify the language used for
+                        document tokenization. Defaults to "English".
 
         Returns:
             bool: True if the document was added successfully, False otherwise.
         """
         try:
-            # Use the hset method to add the document as a hash to Redis
-            result = self.client.hset(doc_id, mapping=fields)
+            result = self.search_client.add_document(
+                doc_id=doc_id, partial=partial, replace=replace, language=language, **fields
+            )
 
-            # The hset method returns the number of fields that were added.
-            # If this number is greater than 0, it means the document was added successfully.
-            return result > 0
-        except ResponseError as e:
-            # Handle specific errors if needed, or log them
-            print(f"Error adding document: {e}")
+            if result is None or not isinstance(result, str):
+                return False
+
+            return result == "OK"
+        except ResponseError as exc:
+            AppLogger.exception(
+                "Index %s Error adding document: %s,", self._search_index_name, str(exc)
+            )
             return False
-
-    def batch_indexer(self, chunk_size: int = 1000) -> Search.BatchIndexer:
-        """
-        Index a chunk of documents in batches.
-
-        Args:
-            chunk_size (int, optional): The number of documents to index in each batch. Defaults to 1000.
-
-        Returns:
-            Search.BatchIndexer: The batch indexer instance.
-        """
-        return self.search_client.batch_indexer(chunk_size=chunk_size)

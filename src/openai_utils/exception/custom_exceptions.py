@@ -34,3 +34,7 @@ class InvalidChatCompletionError(Error):
 
 class InvalidCompletionError(Error):
     """Custom exception for invalid completion errors."""
+
+
+class IndexingError(Error):
+    """Raised when there's an error during the indexing process."""

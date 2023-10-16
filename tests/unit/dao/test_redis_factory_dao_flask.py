@@ -17,6 +17,12 @@ from src.openai_utils.dao.redis_dao_json import JSONRedisDAO
 from src.openai_utils.dao.redis_dao_search import SearchRedisDAO
 
 
+# Mock for Redis ConnectionPool
+class MockConnectionPool:
+    def __init__(self):
+        self.connection_kwargs = {"protocol": 3}
+
+
 def test_get_connection_pool():
     """Test the get_connection_pool method."""
     with patch("src.openai_utils.dao.redis_dao_factory.RedisDAOFactory._connection_pool", None):
@@ -45,7 +51,7 @@ def test_create():
 
     with patch(
         "src.openai_utils.dao.redis_dao_factory.RedisDAOFactory.get_connection_pool",
-        return_value="pool",
+        return_value=MockConnectionPool(),
     ) as mocked_get_pool:
         dao = FlaskRedisDAOFactory.create_redis_dao_for_flask(app)
         mocked_get_pool.assert_called_with("localhost", 6379, 0, "password", 10)
@@ -102,7 +108,7 @@ def test_create_with_search_index_name():
 
     with patch(
         "src.openai_utils.dao.redis_dao_factory.RedisDAOFactory.get_connection_pool",
-        return_value="pool",
+        return_value=MockConnectionPool(),
     ) as mocked_get_pool:
         dao = FlaskRedisDAOFactory.create_redis_dao_for_flask(
             app, dao_type="search", search_index_name=search_index_name

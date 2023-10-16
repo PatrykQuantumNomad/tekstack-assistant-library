@@ -10,7 +10,6 @@ from datetime import datetime
 from typing import Any, Dict, List, Tuple
 
 import numpy as np
-from redis.commands.search import Search
 from redis.commands.search.field import Field, NumericField, TextField, VectorField
 from redis.commands.search.indexDefinition import IndexDefinition, IndexType
 from redis.exceptions import RedisError
@@ -45,7 +44,7 @@ class RedisAdapter(BaseVectorDatabase):
 
         Args:
             redis_dao (SearchRedisDAO): The Redis client instance.
-            vector_dim (int, optional): Length of the vectors. 
+            vector_dim (int, optional): Length of the vectors.
                 Defaults to 1536 came from OpenAI documentation.
             distance_metric (str, optional): Distance metric for the vectors. Defaults to "COSINE".
         """
@@ -53,7 +52,7 @@ class RedisAdapter(BaseVectorDatabase):
         self.vector_dim = vector_dim
         self.distance_metric = distance_metric
 
-    def setup(self) -> None:
+    async def setup(self) -> None:
         """Setup the Redis database by generating fields and creating an index."""
         try:
             redis_fields = self._generate_redis_fields()
@@ -129,20 +128,21 @@ class RedisAdapter(BaseVectorDatabase):
         ).tobytes()
         return key, vector.metadata
 
-    def add_vectors(self, vectors: List[Vector]) -> None:
+    async def add_vectors(self, vectors: List[Vector]) -> None:
         """
-        Add a list of vectors to the Redis database.
+        Asynchronously add a list of vectors to the Redis database using a pipeline.
 
         Args:
             vectors (List[Vector]): The list of vectors to add.
         """
+        pipeline = self.redis_dao.client.pipeline()
+
+        for vector in vectors:
+            key, metadata = self._create_key_and_data(vector)
+            pipeline.hset(key, mapping=metadata)
+
         try:
-            indexer: Search.BatchIndexer = self.redis_dao.batch_indexer(chunk_size=50)
-
-            for vector in vectors:
-                key, metadata = self._create_key_and_data(vector)
-                indexer.client.client.hset(key, mapping=metadata)
-
-            indexer.commit()
+            await pipeline.execute()
+            AppLogger.info(f"Successfully added {len(vectors)} vectors to Redis.")
         except RedisError as exc:
             AppLogger.error("Error adding vectors to Redis: %s", str(exc))

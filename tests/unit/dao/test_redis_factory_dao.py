@@ -16,6 +16,12 @@ from src.openai_utils.dao.redis_dao_json import JSONRedisDAO
 from src.openai_utils.dao.redis_dao_search import SearchRedisDAO
 
 
+# Mock for Redis ConnectionPool
+class MockConnectionPool:
+    def __init__(self):
+        self.connection_kwargs = {"protocol": 3}
+
+
 def test_get_connection_pool():
     """Test the get_connection_pool method."""
     with patch("src.openai_utils.dao.redis_dao_factory.RedisDAOFactory._connection_pool", None):
@@ -54,7 +60,10 @@ def test_create_redis_dao_with_existing_pool_without_existing_pool():
 
 def test_create_redis_dao_with_existing_pool_with_existing_pool():
     """Test the create_redis_dao_with_existing_pool method with an existing pool."""
-    with patch("src.openai_utils.dao.redis_dao_factory.RedisDAOFactory._connection_pool", "pool"):
+    with patch(
+        "src.openai_utils.dao.redis_dao_factory.RedisDAOFactory._connection_pool",
+        MockConnectionPool(),
+    ):
         dao = RedisDAOFactory.create_redis_dao_with_existing_pool(dao_type="redis")
         assert isinstance(dao, RedisDAO)
 
@@ -91,7 +100,10 @@ def test_dao_properties():
 def test_create_redis_dao_with_existing_pool_with_existing_pool_and_search_index():
     """Test the create_redis_dao_with_existing_pool method with an existing pool and a search index name."""
     search_index_name = "test_index"
-    with patch("src.openai_utils.dao.redis_dao_factory.RedisDAOFactory._connection_pool", "pool"):
+    with patch(
+        "src.openai_utils.dao.redis_dao_factory.RedisDAOFactory._connection_pool",
+        MockConnectionPool(),
+    ):
         dao = RedisDAOFactory.create_redis_dao_with_existing_pool(
             dao_type="search", search_index_name=search_index_name
         )

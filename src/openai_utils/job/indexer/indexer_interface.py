@@ -39,7 +39,7 @@ class BaseIndexer(ABC):
         )
 
     @abstractmethod
-    def index(self) -> None:
+    async def index(self) -> None:
         """
         Index data from the source to the target database.
 

@@ -7,8 +7,9 @@ Copyright: 2023 Translucent Computing Inc.
 """
 import json
 import uuid
-from typing import Any, Dict, Generator, List
+from typing import Any, AsyncGenerator, Dict, List
 
+from aiofile import async_open
 from marshmallow import ValidationError
 
 from ....job.embeddings.jsonl_job_schema import ResponseJSONLSchema
@@ -26,31 +27,41 @@ class JSONLVectorParser(BaseFileParser):
 
     Attributes:
         file_path (str): Path to the JSONL file.
+        chunk_size (int): The number of vectors to yield at a time.
     """
 
-    def __init__(self, file_path: str):
+    def __init__(self, file_path: str, chunk_size: int = 100):
         """
         Initialize the JSONL parser.
 
         Args:
             file_path (str): Path to the JSONL file.
+            chunk_size (int, optional): The number of vectors to yield at a time. Defaults 100.
         """
         self.file_path = file_path
+        self.chunk_size = chunk_size
 
-    def parse(self) -> List[BaseIndex]:
+    async def parse(self) -> AsyncGenerator[List[BaseIndex], None]:
         """
-        Parse the JSONL file and return a list of vectors.
+        Asynchronously parse the file and yield lists of indexable objects.
 
-        Returns:
-            List[BaseIndex]: List of vectors extracted from the file.
+        Yields:
+            List[BaseIndex]: A list of indexable objects extracted from a portion of the file.
         """
-        vectors = [self._parse_line(line) for line in self._read_file()]
-        AppLogger.info("Parsed %s vectors from %s", len(vectors), self.file_path)
-        return vectors
+        chunk: List[BaseIndex] = []
 
-    def _read_file(self) -> Generator[str, None, None]:
+        async for line in self._read_file():
+            vector = await self._parse_line(line)
+            chunk.append(vector)
+            if len(chunk) == self.chunk_size:
+                yield chunk
+                chunk = []
+        if chunk:
+            yield chunk
+
+    async def _read_file(self) -> AsyncGenerator[str, None]:
         """
-        Yield lines from the JSONL file.
+        Asynchronously read lines from the JSONL file.
 
         Yields:
             str: A line from the JSONL file.
@@ -59,16 +70,16 @@ class JSONLVectorParser(BaseFileParser):
             IOError: If there's an issue reading the file.
         """
         try:
-            with open(self.file_path, "r", encoding="utf-8") as jsonl_file:
-                for line in jsonl_file:
-                    yield line.strip()
+            async with async_open(self.file_path, mode="r", encoding="utf-8") as afp:
+                async for line in afp:
+                    yield line.strip()  # type: ignore
         except IOError as exc:
             AppLogger.error("Error reading file %s : %s", self.file_path, str(exc))
             raise exc
 
-    def _parse_line(self, line: str) -> BaseIndex:
+    async def _parse_line(self, line: str) -> BaseIndex:
         """
-        Parse a single line from the JSONL file and return a Vector instance.
+        Asynchronously parse a single line from the JSONL file and return a Vector instance.
 
         Args:
             line (str): A line from the JSONL file.
@@ -76,8 +87,8 @@ class JSONLVectorParser(BaseFileParser):
         Returns:
             BaseIndex: A Vector instance extracted from the line.
         """
-        data = self._load_json(line)
-        validated_data = self._validate_data(data)
+        data = await self._load_json(line)
+        validated_data = await self._validate_data(data)
 
         # Extract metadata keys from ResponseJSONLSchema
         metadata_keys = set(ResponseJSONLSchema().fields.keys()) - {"embedding", "row_id"}
@@ -89,9 +100,9 @@ class JSONLVectorParser(BaseFileParser):
             metadata=metadata,
         )
 
-    def _load_json(self, line: str) -> Dict[str, Any]:
+    async def _load_json(self, line: str) -> Dict[str, Any]:
         """
-        Load a JSON object from a string.
+        Asynchronously load a JSON object from a string.
 
         Args:
             line (str): A string containing a JSON object.
@@ -108,7 +119,7 @@ class JSONLVectorParser(BaseFileParser):
             AppLogger.error("Error parsing JSON from file %s : %s", self.file_path, str(exc))
             raise exc
 
-    def _validate_data(self, data: Dict[str, Any]) -> Dict[str, Any]:
+    async def _validate_data(self, data: Dict[str, Any]) -> Dict[str, Any]:
         """
         Validate a JSON object using the ResponseJSONLSchema.
 

@@ -790,7 +790,7 @@ python-versions = ">=3.7"
 
 [[package]]
 name = "mypy"
-version = "1.5.1"
+version = "1.6.0"
 description = "Optional static typing for Python"
 category = "dev"
 optional = false
@@ -915,7 +915,7 @@ flake8 = ">=5.0.0"
 
 [[package]]
 name = "pillow"
-version = "10.0.1"
+version = "10.1.0"
 description = "Python Imaging Library (Fork)"
 category = "main"
 optional = false
@@ -962,7 +962,7 @@ testing = ["pytest", "pytest-benchmark"]
 
 [[package]]
 name = "pycodestyle"
-version = "2.11.0"
+version = "2.11.1"
 description = "Python style guide checker"
 category = "dev"
 optional = false
@@ -1176,7 +1176,7 @@ md = ["cmarkgfm (>=0.8.0)"]
 
 [[package]]
 name = "redis"
-version = "4.6.0"
+version = "5.0.1"
 description = "Python client for Redis database and key-value store"
 category = "main"
 optional = false
@@ -1552,7 +1552,7 @@ python-versions = ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*"
 
 [[package]]
 name = "xlsxwriter"
-version = "3.1.6"
+version = "3.1.7"
 description = "A Python module for creating Excel XLSX files."
 category = "main"
 optional = false
@@ -1585,7 +1585,7 @@ testing = ["pytest (>=6)", "pytest-checkdocs (>=2.4)", "pytest-cov", "pytest-ena
 [metadata]
 lock-version = "1.1"
 python-versions = "^3.9"
-content-hash = "a3400fc561620e8329586bea35ab0f219b53232ce2bdea1b14ed4d7ada638d49"
+content-hash = "b06abd223c72cb3e5a73a17364d2bd0b24892e04ffbee4fc543af5a4543dc5c2"
 
 [metadata.files]
 aiofile = []

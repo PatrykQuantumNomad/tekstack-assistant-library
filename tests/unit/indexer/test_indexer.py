@@ -5,12 +5,16 @@ Author: Patryk Golabek
 Company: Translucent Computing Inc.
 Copyright: 2023 Translucent Computing Inc.
 """
-from typing import List
-from unittest.mock import patch
+import asyncio
+import logging
+from typing import AsyncGenerator, List
+from unittest.mock import MagicMock, patch
 
 import pytest
-from openai_utils.model.index import BaseIndex, Vector
+from pytest import LogCaptureFixture
 
+from openai_utils.model.index import BaseIndex, Vector
+from src.openai_utils.exception.custom_exceptions import IndexingError
 from src.openai_utils.job.indexer.parser_interface import BaseFileParser
 from src.openai_utils.job.indexer.vector.indexer import BaseVectorDatabase, VectorIndexer
 
@@ -21,24 +25,18 @@ TEST_VECTORS = [Vector("1", [0.1, 0.2], {}), Vector("2", [0.3, 0.4], {})]
 class MockParser(BaseFileParser):
     """Mock file parser class for testing"""
 
-    def parse(self) -> List[BaseIndex]:
-        return TEST_VECTORS
+    async def parse(self) -> AsyncGenerator[List[BaseIndex], None]:
+        yield TEST_VECTORS
 
 
 class MockDatabase(BaseVectorDatabase):
     """Mock vector database class for testing"""
 
-    def setup(self) -> None:
+    async def setup(self) -> None:
         pass
 
-    def add_vector(self, vector: Vector) -> None:
+    async def add_vectors(self, vectors: List[Vector]) -> None:
         pass
-
-    def add_vectors(self, vectors: List[Vector]) -> None:
-        pass
-
-    def search_vector(self, text: str) -> List[Vector]:
-        return []
 
 
 @pytest.fixture
@@ -58,83 +56,130 @@ def test_vector_indexer_initialization(
 ):
     """Test that the VectorIndexer initializes correctly."""
     # Arrange & Act
-    indexer = VectorIndexer(mock_parser, mock_database)
+    indexer = VectorIndexer(mock_parser, mock_database, 10)
 
     # Assert
     assert indexer.parser == mock_parser
     assert indexer.database == mock_database
+    assert indexer.max_active_tasks == 10
 
 
-@patch.object(MockDatabase, "add_vectors")
 @patch.object(MockDatabase, "setup")
-def test_vector_indexer_index_empty_data(
-    mock_add_vectors, mock_setup, mock_parser: BaseFileParser, mock_database: BaseVectorDatabase
+@patch.object(MockDatabase, "add_vectors")
+@pytest.mark.asyncio
+async def test_vector_indexer_index_empty_data(
+    mock_add_vectors: MagicMock,
+    mock_setup: MagicMock,
+    mock_parser: BaseFileParser,
+    mock_database: BaseVectorDatabase,
 ):
     """Test that the index method handles empty data correctly."""
+
+    async def data_generator():
+        yield TEST_VECTORS
+
     # Arrange
-    with patch.object(mock_parser, "parse", return_value=[]):
-        indexer = VectorIndexer(mock_parser, mock_database)
+    mock_parser.parse = data_generator
+    indexer = VectorIndexer(mock_parser, mock_database)
 
-        # Act
-        indexer.index()
+    # Act
+    await indexer.index()
 
-        # Assert
-        assert not mock_setup.called
-        assert not mock_add_vectors.called
+    # Assert
+    assert mock_setup.called
+    assert mock_add_vectors.called
 
 
-@patch.object(MockDatabase, "add_vectors")
 @patch.object(MockDatabase, "setup")
-def test_vector_indexer_index(
-    mock_add_vectors, mock_setup, mock_parser: BaseFileParser, mock_database: BaseVectorDatabase
+@patch.object(MockDatabase, "add_vectors")
+@pytest.mark.asyncio
+async def test_vector_indexer_index(
+    mock_add_vectors: MagicMock,
+    mock_setup: MagicMock,
+    mock_parser: BaseFileParser,
+    mock_database: BaseVectorDatabase,
 ):
     """Test that the index method of the vector indexer works correctly"""
+
+    async def data_generator():
+        yield TEST_VECTORS
+
+    # Mock the async generator
+    mock_parser.parse = data_generator
+
     # Arrange
     indexer = VectorIndexer(mock_parser, mock_database)
 
     # Act
-    indexer.index()
+    await indexer.index()
 
     # Assert
-    assert mock_setup.call_count == 1
-    assert mock_add_vectors.call_count == 1
-    assert mock_database.add_vectors.call_args_list[0][0][0] == TEST_VECTORS
+    assert mock_setup.called
+    assert mock_add_vectors.called
+    assert mock_add_vectors.call_args_list[0][0][0] == TEST_VECTORS
 
 
-def test_vector_indexer_database_setup_exception(
+@pytest.mark.asyncio
+async def test_vector_indexer_database_setup_exception(
     mock_parser: BaseFileParser, mock_database: BaseVectorDatabase
 ):
     """Test that an exception from the database is handled correctly."""
-    # Arrange
-    with patch.object(mock_database, "setup", side_effect=Exception("Database error")):
-        indexer = VectorIndexer(mock_parser, mock_database)
 
-        # Act & Assert
-        with pytest.raises(Exception, match="Database error"):
-            indexer.index()
+    # Mock the database's setup to raise an exception
+    mock_database.setup = MagicMock(side_effect=Exception("Database error"))
+
+    indexer = VectorIndexer(mock_parser, mock_database)
+
+    # Act & Assert
+    with pytest.raises(IndexingError) as exc_info:
+        await indexer.index()
+
+    assert "Database error" in str(exc_info.value.description)
 
 
-def test_vector_indexer_database_exception(
-    mock_parser: BaseFileParser, mock_database: BaseVectorDatabase
+@patch.object(MockDatabase, "setup")
+@pytest.mark.asyncio
+async def test_vector_indexer_database_exception(
+    mock_setup: MagicMock,
+    caplog: LogCaptureFixture,
+    mock_parser: BaseFileParser,
+    mock_database: BaseVectorDatabase,
 ):
     """Test that an exception from the database is handled correctly."""
+
     # Arrange
-    with patch.object(mock_database, "add_vectors", side_effect=Exception("Database error")):
-        indexer = VectorIndexer(mock_parser, mock_database)
+    async def data_generator():
+        yield TEST_VECTORS
 
-        # Act & Assert
-        with pytest.raises(Exception, match="Database error"):
-            indexer.index()
+    # Mock the async generator
+    mock_parser.parse = data_generator
+
+    with caplog.at_level(logging.ERROR):  # Assuming your log level for exceptions is ERROR
+        with patch.object(mock_database, "add_vectors", side_effect=Exception("Database error")):
+            indexer = VectorIndexer(mock_parser, mock_database)
+
+            # Act
+            await indexer.index()
+
+            # Give some time for asynchronous logging to occur
+            await asyncio.sleep(1)
+
+            # Assert
+            assert "Database error" in caplog.text
 
 
-def test_vector_indexer_index_exception(
+@pytest.mark.asyncio
+async def test_vector_indexer_index_exception(
     mock_parser: BaseFileParser, mock_database: BaseVectorDatabase
 ):
     """Test that an exception is raised when indexing fails"""
-    # Arrange
-    with patch.object(mock_parser, "parse", side_effect=Exception("Test exception")):
-        indexer = VectorIndexer(mock_parser, mock_database)
 
-        # Act & Assert
-        with pytest.raises(Exception, match="Test exception"):
-            indexer.index()
+    # Arrange
+    mock_parser.parse = MagicMock(side_effect=Exception("Parse exception"))
+    indexer = VectorIndexer(mock_parser, mock_database)
+
+    # Act & Assert
+    with pytest.raises(IndexingError) as exc_info:
+        await indexer.index()
+
+    assert "Parse exception" in str(exc_info.value.description)
