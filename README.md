@@ -1,4 +1,4 @@
-# OpenAI Utils
+# TEKStack Assistant Library
 
 We created a wrapper around the OpenAI library.
 In an effort to standardize the use of OpenAI library and
