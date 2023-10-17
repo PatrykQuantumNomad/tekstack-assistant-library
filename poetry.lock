@@ -815,6 +815,14 @@ optional = false
 python-versions = ">=3.5"
 
 [[package]]
+name = "nest-asyncio"
+version = "1.5.8"
+description = "Patch asyncio to allow nested event loops"
+category = "dev"
+optional = false
+python-versions = ">=3.5"
+
+[[package]]
 name = "nh3"
 version = "0.2.14"
 description = "Ammonia HTML sanitizer Python binding"
@@ -1552,7 +1560,7 @@ python-versions = ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*"
 
 [[package]]
 name = "xlsxwriter"
-version = "3.1.7"
+version = "3.1.8"
 description = "A Python module for creating Excel XLSX files."
 category = "main"
 optional = false
@@ -1585,7 +1593,7 @@ testing = ["pytest (>=6)", "pytest-checkdocs (>=2.4)", "pytest-cov", "pytest-ena
 [metadata]
 lock-version = "1.1"
 python-versions = "^3.9"
-content-hash = "b06abd223c72cb3e5a73a17364d2bd0b24892e04ffbee4fc543af5a4543dc5c2"
+content-hash = "bc0e92b2806d76b8bc33133c2ceaecaa06b6c30f71a197b220807072edc24a86"
 
 [metadata.files]
 aiofile = []
@@ -1653,6 +1661,7 @@ more-itertools = []
 multidict = []
 mypy = []
 mypy-extensions = []
+nest-asyncio = []
 nh3 = []
 numpy = []
 olefile = []

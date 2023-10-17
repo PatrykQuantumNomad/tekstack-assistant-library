@@ -139,7 +139,7 @@ class AsyncSearchRedisDAO:
         self,
         query: Union[str, Query],
         query_params: Optional[dict[str, Union[str, int, float]]] = None,
-    ) -> Dict[str, Any]:
+    ) -> Dict[Union[bytes, str], Any]:
         """
         Executes a search query on the search index and returns the result.
 

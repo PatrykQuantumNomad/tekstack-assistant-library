@@ -131,8 +131,11 @@ async def test_vector_indexer_database_setup_exception(
     indexer = VectorIndexer(mock_parser, mock_database)
 
     # Act & Assert
-    with pytest.raises(IndexingError) as exc_info:
-        await indexer.index()
+    with patch("src.openai_utils.util.logger.AppLogger.info"), patch(
+        "src.openai_utils.util.logger.AppLogger.error"
+    ), patch("src.openai_utils.util.logger.AppLogger.exception"):
+        with pytest.raises(IndexingError) as exc_info:
+            await indexer.index()
 
     assert "Database error" in str(exc_info.value.description)
 
