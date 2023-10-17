@@ -11,7 +11,7 @@ import logging
 import pytest
 from tenacity import RetryCallState, Retrying
 
-from src.openai_utils.util.logger import AppLogger
+from src.tekstack_assistant.util.logger import AppLogger
 
 
 def test_singleton():

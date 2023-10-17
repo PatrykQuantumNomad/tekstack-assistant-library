@@ -19,8 +19,8 @@ from redis.commands.search.field import Field, NumericField, TextField
 from redis.commands.search.indexDefinition import IndexDefinition, IndexType
 from testcontainers.redis import RedisContainer
 
-from src.openai_utils.dao.redis_dao_factory_async import AsyncRedisDAOFactory
-from src.openai_utils.dao.redis_dao_search_async import AsyncSearchRedisDAO
+from src.tekstack_assistant.dao.redis_dao_factory_async import AsyncRedisDAOFactory
+from src.tekstack_assistant.dao.redis_dao_search_async import AsyncSearchRedisDAO
 
 # The type for a function that, when awaited, produces an AsyncSearchRedisDAO
 DAOFactory = Callable[[], Coroutine[None, None, AsyncSearchRedisDAO]]

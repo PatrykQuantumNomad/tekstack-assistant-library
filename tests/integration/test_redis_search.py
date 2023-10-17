@@ -18,8 +18,8 @@ from redis.commands.search.field import Field, NumericField, TextField
 from redis.commands.search.indexDefinition import IndexDefinition, IndexType
 from testcontainers.redis import RedisContainer
 
-from src.openai_utils.dao.redis_dao_factory import RedisDAOFactory
-from src.openai_utils.dao.redis_dao_search import SearchRedisDAO
+from src.tekstack_assistant.dao.redis_dao_factory import RedisDAOFactory
+from src.tekstack_assistant.dao.redis_dao_search import SearchRedisDAO
 
 
 @pytest.fixture(scope="function")

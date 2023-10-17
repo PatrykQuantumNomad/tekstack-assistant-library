@@ -2,10 +2,12 @@ from typing import List
 
 import pytest
 
-from src.openai_utils.job.text_processing.registry import TextProcessingComponentRegistry
-from src.openai_utils.job.text_processing.text_chunking_interface import BaseTextChunker
-from src.openai_utils.job.text_processing.text_extraction_interface import BaseTextExtractor
-from src.openai_utils.job.text_processing.text_processing_output_interface import BaseOutputHandler
+from src.tekstack_assistant.job.text_processing.registry import TextProcessingComponentRegistry
+from src.tekstack_assistant.job.text_processing.text_chunking_interface import BaseTextChunker
+from src.tekstack_assistant.job.text_processing.text_extraction_interface import BaseTextExtractor
+from src.tekstack_assistant.job.text_processing.text_processing_output_interface import (
+    BaseOutputHandler,
+)
 
 
 # Mock classes for testing

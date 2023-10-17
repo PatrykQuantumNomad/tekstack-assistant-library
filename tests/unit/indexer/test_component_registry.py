@@ -9,9 +9,9 @@ from typing import List
 
 import pytest
 
-from src.openai_utils.job.indexer.parser_interface import BaseFileParser
-from src.openai_utils.job.indexer.registry import IndexerComponentRegistry
-from src.openai_utils.model.index import BaseIndex
+from src.tekstack_assistant.job.indexer.parser_interface import BaseFileParser
+from src.tekstack_assistant.job.indexer.registry import IndexerComponentRegistry
+from src.tekstack_assistant.model.index import BaseIndex
 
 
 # Mock classes for testing

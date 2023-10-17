@@ -17,10 +17,13 @@ from aiofile import AIOFile
 from aiohttp.test_utils import TestClient
 from aioresponses import aioresponses
 
-from src.openai_utils.job.embeddings.job_config import Config
-from src.openai_utils.job.embeddings.job_utils import CustomClientResponseError
-from src.openai_utils.job.embeddings.jsonl_job import AsyncJSONLProcessor
-from src.openai_utils.job.embeddings.jsonl_job_schema import RequestJSONLSchema, ResponseJSONLSchema
+from src.tekstack_assistant.job.embeddings.job_config import Config
+from src.tekstack_assistant.job.embeddings.job_utils import CustomClientResponseError
+from src.tekstack_assistant.job.embeddings.jsonl_job import AsyncJSONLProcessor
+from src.tekstack_assistant.job.embeddings.jsonl_job_schema import (
+    RequestJSONLSchema,
+    ResponseJSONLSchema,
+)
 
 # Set up basic logging
 logging.basicConfig(level=logging.DEBUG)

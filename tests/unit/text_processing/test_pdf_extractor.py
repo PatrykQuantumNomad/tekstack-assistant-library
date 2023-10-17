@@ -1,7 +1,8 @@
-import pytest
-from unittest.mock import patch, Mock
+from unittest.mock import Mock, patch
 
-from src.openai_utils.job.text_processing.pdf_extractor import PDFTextExtractor
+import pytest
+
+from src.tekstack_assistant.job.text_processing.pdf_extractor import PDFTextExtractor
 
 # Sample paths for test PDF files
 VALID_PDF_PATH = "path/to/valid_sample.pdf"
@@ -17,7 +18,7 @@ def test_successful_text_extraction():
     """
     # Mock the textract.process method to return sample text
     with patch(
-        "src.openai_utils.job.text_processing.pdf_extractor.textract.process",
+        "src.tekstack_assistant.job.text_processing.pdf_extractor.textract.process",
         return_value=SAMPLE_TEXT,
     ):
         extractor = PDFTextExtractor()
@@ -31,7 +32,7 @@ def test_failed_text_extraction():
     """
     # Mock the textract.process method to raise an exception
     with patch(
-        "src.openai_utils.job.text_processing.pdf_extractor.textract.process",
+        "src.tekstack_assistant.job.text_processing.pdf_extractor.textract.process",
         side_effect=Exception("Extraction Error"),
     ):
         extractor = PDFTextExtractor()

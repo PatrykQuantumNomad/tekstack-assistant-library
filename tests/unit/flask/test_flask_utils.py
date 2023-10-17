@@ -15,8 +15,8 @@ import pytest
 from _pytest.logging import LogCaptureFixture
 from flask import Flask, current_app, json, request
 
-from src.openai_utils.util.flask_logger_config import FlaskLoggerConfig
-from src.openai_utils.util.flask_utils import get_config_value, log_error, log_request
+from src.tekstack_assistant.util.flask_logger_config import FlaskLoggerConfig
+from src.tekstack_assistant.util.flask_utils import get_config_value, log_error, log_request
 
 
 def extract_json_from_log(log_string: str) -> dict[str, Any]:

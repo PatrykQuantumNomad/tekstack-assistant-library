@@ -10,7 +10,7 @@ from datetime import datetime
 
 import pytest
 
-from src.openai_utils.job.embeddings.job_config import StatusTracker
+from src.tekstack_assistant.job.embeddings.job_config import StatusTracker
 
 
 @pytest.fixture

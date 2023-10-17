@@ -10,7 +10,7 @@ Copyright: 2023 Translucent Computing Inc.
 import pytest
 from marshmallow import ValidationError
 
-from src.openai_utils.job.embeddings.jsonl_job_schema import (
+from src.tekstack_assistant.job.embeddings.jsonl_job_schema import (
     RequestJSONLSchema,
     ResponseFailedJSONLSchema,
     ResponseJSONLSchema,

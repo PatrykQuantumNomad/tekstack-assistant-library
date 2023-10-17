@@ -1,7 +1,7 @@
 [tool.poetry]
-name = "openai-utils"
-version = "0.1.17"
-description = "OpenAI utils to help with interations with OpenAI REST API."
+name = "tekstack-assistant"
+version = "0.1.19"
+description = "TEKStack assistant libary to support assistant implementations."
 authors = ["Patryk Golabek <patryk@translucentcomputing.com>"]
 readme = "README.md"
 

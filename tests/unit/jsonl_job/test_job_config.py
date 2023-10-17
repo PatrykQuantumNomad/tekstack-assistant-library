@@ -10,7 +10,7 @@ import logging
 import pytest
 import tiktoken
 
-from src.openai_utils.job.embeddings.job_config import Config
+from src.tekstack_assistant.job.embeddings.job_config import Config
 
 TEST_ENCODING = tiktoken.get_encoding("cl100k_base")
 

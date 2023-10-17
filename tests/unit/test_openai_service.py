@@ -15,14 +15,14 @@ import pytest
 from openai.openai_object import OpenAIObject
 from pytest_mock import MockerFixture
 
-import src.openai_utils.service.openai_service as openai_service
-from src.openai_utils.exception.custom_exceptions import (
+import src.tekstack_assistant.service.openai_service as openai_service
+from src.tekstack_assistant.exception.custom_exceptions import (
     InvalidChatCompletionError,
     InvalidCompletionError,
 )
-from src.openai_utils.model.conversation import Conversation, ConversationConfig
-from src.openai_utils.model.message import Message
-from src.openai_utils.service.openai_service import OpenAIService
+from src.tekstack_assistant.model.conversation import Conversation, ConversationConfig
+from src.tekstack_assistant.model.message import Message
+from src.tekstack_assistant.service.openai_service import OpenAIService
 
 
 def test_set_params() -> None:

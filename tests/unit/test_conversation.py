@@ -12,8 +12,8 @@ import sys
 import pytest
 from pytest import fixture
 
-from src.openai_utils.model.conversation import Conversation, ConversationConfig
-from src.openai_utils.model.message import Message
+from src.tekstack_assistant.model.conversation import Conversation, ConversationConfig
+from src.tekstack_assistant.model.message import Message
 
 
 @fixture

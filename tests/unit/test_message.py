@@ -8,7 +8,7 @@ Description: Unit test for the message class.
 import pytest
 from pytest import fixture
 
-from src.openai_utils.model.message import Message
+from src.tekstack_assistant.model.message import Message
 
 
 @fixture

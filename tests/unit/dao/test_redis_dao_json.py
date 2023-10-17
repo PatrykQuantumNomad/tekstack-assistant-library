@@ -11,7 +11,7 @@ import pytest
 from redis import ConnectionPool
 from redis.exceptions import ResponseError
 
-from src.openai_utils.dao.redis_dao_json import JSONRedisDAO
+from src.tekstack_assistant.dao.redis_dao_json import JSONRedisDAO
 
 
 @pytest.fixture

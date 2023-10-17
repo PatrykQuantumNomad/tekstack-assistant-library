@@ -14,7 +14,7 @@ import pytest
 from flask import Flask
 from pythonjsonlogger import jsonlogger
 
-from src.openai_utils.util.flask_logger_config import FlaskLoggerConfig
+from src.tekstack_assistant.util.flask_logger_config import FlaskLoggerConfig
 
 
 @pytest.fixture

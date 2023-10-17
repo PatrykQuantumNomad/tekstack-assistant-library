@@ -7,10 +7,9 @@ Copyright: 2023 Translucent Computing Inc.
 """
 import pytest
 import tiktoken
-
 from tiktoken import Encoding
 
-from src.openai_utils.job.embeddings.token_counter import RequestTokenCounter
+from src.tekstack_assistant.job.embeddings.token_counter import RequestTokenCounter
 
 
 @pytest.fixture

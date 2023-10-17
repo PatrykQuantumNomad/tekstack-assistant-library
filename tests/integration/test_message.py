@@ -5,7 +5,7 @@ Copyright: 2023 Translucent Computing Inc.
 
 Description: Integration test for the messages API.
 """
-from openai_utils.service.openai_service import OpenAIService
+from tekstack_assistant.service.openai_service import OpenAIService
 
 MODEL = "gpt-4"
 

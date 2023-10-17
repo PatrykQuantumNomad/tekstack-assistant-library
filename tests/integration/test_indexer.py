@@ -6,15 +6,15 @@ import pytest
 import pytest_asyncio
 from pytest import FixtureRequest
 from redis.commands.search.query import Query
+from tekstack_assistant.service.openai_service import OpenAIService
 from testcontainers.redis import RedisContainer
 
-from openai_utils.service.openai_service import OpenAIService
-from src.openai_utils.dao.redis_dao_factory_async import AsyncRedisDAOFactory
-from src.openai_utils.dao.redis_dao_search_async import AsyncSearchRedisDAO
-from src.openai_utils.exception.custom_exceptions import IndexingError
-from src.openai_utils.job.indexer.vector.indexer import VectorIndexer
-from src.openai_utils.job.indexer.vector.jsonl_parser import JSONLVectorParser
-from src.openai_utils.job.indexer.vector.redis_adapter import RedisAdapter
+from src.tekstack_assistant.dao.redis_dao_factory_async import AsyncRedisDAOFactory
+from src.tekstack_assistant.dao.redis_dao_search_async import AsyncSearchRedisDAO
+from src.tekstack_assistant.exception.custom_exceptions import IndexingError
+from src.tekstack_assistant.job.indexer.vector.indexer import VectorIndexer
+from src.tekstack_assistant.job.indexer.vector.jsonl_parser import JSONLVectorParser
+from src.tekstack_assistant.job.indexer.vector.redis_adapter import RedisAdapter
 
 MODEL = "text-embedding-ada-002"
 

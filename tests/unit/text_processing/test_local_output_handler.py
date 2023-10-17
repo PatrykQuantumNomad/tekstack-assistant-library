@@ -11,7 +11,7 @@ import os
 import pytest
 from _pytest._py.path import LocalPath
 
-from src.openai_utils.job.text_processing.text_processing_output import LocalOutputHandler
+from src.tekstack_assistant.job.text_processing.text_processing_output import LocalOutputHandler
 
 
 @pytest.fixture

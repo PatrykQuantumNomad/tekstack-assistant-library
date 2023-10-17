@@ -5,7 +5,7 @@ from redis import ConnectionPool
 from redis.commands.search.field import NumericField, TextField
 from redis.exceptions import ResponseError
 
-from src.openai_utils.dao.redis_dao_search import SearchRedisDAO
+from src.tekstack_assistant.dao.redis_dao_search import SearchRedisDAO
 
 SEARCH_INDEX_NAME = "test_index"
 

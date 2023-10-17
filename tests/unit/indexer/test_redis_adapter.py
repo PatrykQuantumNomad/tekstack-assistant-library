@@ -3,9 +3,9 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 from pytest_mock import MockerFixture
 
-from src.openai_utils.dao.redis_dao_search_async import AsyncSearchRedisDAO
-from src.openai_utils.job.indexer.vector.redis_adapter import RedisAdapter
-from src.openai_utils.model.index import Vector
+from src.tekstack_assistant.dao.redis_dao_search_async import AsyncSearchRedisDAO
+from src.tekstack_assistant.job.indexer.vector.redis_adapter import RedisAdapter
+from src.tekstack_assistant.model.index import Vector
 
 # Sample data for testing
 SAMPLE_VECTORS = [

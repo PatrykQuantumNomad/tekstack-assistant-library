@@ -14,7 +14,7 @@ import pytest
 import tiktoken
 from tiktoken import Encoding
 
-from src.openai_utils.job.text_processing.text_chunking import OpenAITokenTextChunker
+from src.tekstack_assistant.job.text_processing.text_chunking import OpenAITokenTextChunker
 
 
 @pytest.fixture

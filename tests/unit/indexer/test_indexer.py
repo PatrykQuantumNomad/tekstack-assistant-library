@@ -13,10 +13,10 @@ from unittest.mock import MagicMock, patch
 import pytest
 from pytest import LogCaptureFixture
 
-from openai_utils.model.index import BaseIndex, Vector
-from src.openai_utils.exception.custom_exceptions import IndexingError
-from src.openai_utils.job.indexer.parser_interface import BaseFileParser
-from src.openai_utils.job.indexer.vector.indexer import BaseVectorDatabase, VectorIndexer
+from src.tekstack_assistant.exception.custom_exceptions import IndexingError
+from src.tekstack_assistant.job.indexer.parser_interface import BaseFileParser
+from src.tekstack_assistant.job.indexer.vector.indexer import BaseVectorDatabase, VectorIndexer
+from tekstack_assistant.model.index import BaseIndex, Vector
 
 TEST_VECTORS = [Vector("1", [0.1, 0.2], {}), Vector("2", [0.3, 0.4], {})]
 
@@ -131,9 +131,9 @@ async def test_vector_indexer_database_setup_exception(
     indexer = VectorIndexer(mock_parser, mock_database)
 
     # Act & Assert
-    with patch("src.openai_utils.util.logger.AppLogger.info"), patch(
-        "src.openai_utils.util.logger.AppLogger.error"
-    ), patch("src.openai_utils.util.logger.AppLogger.exception"):
+    with patch("src.tekstack_assistant.util.logger.AppLogger.info"), patch(
+        "src.tekstack_assistant.util.logger.AppLogger.error"
+    ), patch("src.tekstack_assistant.util.logger.AppLogger.exception"):
         with pytest.raises(IndexingError) as exc_info:
             await indexer.index()
 

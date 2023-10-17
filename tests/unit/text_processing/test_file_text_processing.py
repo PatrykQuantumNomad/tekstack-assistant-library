@@ -12,12 +12,12 @@ from typing import Any, Dict, List
 import pytest
 from _pytest._py.path import LocalPath
 
-from src.openai_utils.job.embeddings.jsonl_job_schema import RequestJSONLSchema
-from src.openai_utils.job.text_processing.registry import text_processing_component_registry
-from src.openai_utils.job.text_processing.text_chunking_interface import BaseTextChunker
-from src.openai_utils.job.text_processing.text_extraction_interface import BaseTextExtractor
-from src.openai_utils.job.text_processing.text_processing import FileTextProcessing
-from src.openai_utils.job.text_processing.text_processing_output import LocalOutputHandler
+from src.tekstack_assistant.job.embeddings.jsonl_job_schema import RequestJSONLSchema
+from src.tekstack_assistant.job.text_processing.registry import text_processing_component_registry
+from src.tekstack_assistant.job.text_processing.text_chunking_interface import BaseTextChunker
+from src.tekstack_assistant.job.text_processing.text_extraction_interface import BaseTextExtractor
+from src.tekstack_assistant.job.text_processing.text_processing import FileTextProcessing
+from src.tekstack_assistant.job.text_processing.text_processing_output import LocalOutputHandler
 
 # Define original text and chunk size
 EXTRACTED_TEXT = "This is a sample text for testing."

@@ -12,9 +12,9 @@ import pytest
 from _pytest._py.path import LocalPath
 from marshmallow import ValidationError
 
-from src.openai_utils.job.embeddings.jsonl_job_schema import ResponseJSONLSchema
-from src.openai_utils.job.indexer.vector.jsonl_parser import JSONLVectorParser
-from src.openai_utils.model.index import Vector
+from src.tekstack_assistant.job.embeddings.jsonl_job_schema import ResponseJSONLSchema
+from src.tekstack_assistant.job.indexer.vector.jsonl_parser import JSONLVectorParser
+from src.tekstack_assistant.model.index import Vector
 
 # Sample data for testing
 SAMPLE_JSONL = (

@@ -11,10 +11,10 @@ import pytest
 from flask import Flask
 from redis import ConnectionPool
 
-from src.openai_utils.dao.redis_dao import RedisDAO
-from src.openai_utils.dao.redis_dao_factory_flask import FlaskRedisDAOFactory
-from src.openai_utils.dao.redis_dao_json import JSONRedisDAO
-from src.openai_utils.dao.redis_dao_search import SearchRedisDAO
+from src.tekstack_assistant.dao.redis_dao import RedisDAO
+from src.tekstack_assistant.dao.redis_dao_factory_flask import FlaskRedisDAOFactory
+from src.tekstack_assistant.dao.redis_dao_json import JSONRedisDAO
+from src.tekstack_assistant.dao.redis_dao_search import SearchRedisDAO
 
 
 # Mock for Redis ConnectionPool
@@ -25,7 +25,9 @@ class MockConnectionPool:
 
 def test_get_connection_pool():
     """Test the get_connection_pool method."""
-    with patch("src.openai_utils.dao.redis_dao_factory.RedisDAOFactory._connection_pool", None):
+    with patch(
+        "src.tekstack_assistant.dao.redis_dao_factory.RedisDAOFactory._connection_pool", None
+    ):
         pool = FlaskRedisDAOFactory.get_connection_pool("localhost", 6379, 0, "password", 10)
         assert isinstance(pool, ConnectionPool)
 
@@ -50,7 +52,7 @@ def test_create():
     app.config = config
 
     with patch(
-        "src.openai_utils.dao.redis_dao_factory.RedisDAOFactory.get_connection_pool",
+        "src.tekstack_assistant.dao.redis_dao_factory.RedisDAOFactory.get_connection_pool",
         return_value=MockConnectionPool(),
     ) as mocked_get_pool:
         dao = FlaskRedisDAOFactory.create_redis_dao_for_flask(app)
@@ -107,7 +109,7 @@ def test_create_with_search_index_name():
     search_index_name = "test_index"
 
     with patch(
-        "src.openai_utils.dao.redis_dao_factory.RedisDAOFactory.get_connection_pool",
+        "src.tekstack_assistant.dao.redis_dao_factory.RedisDAOFactory.get_connection_pool",
         return_value=MockConnectionPool(),
     ) as mocked_get_pool:
         dao = FlaskRedisDAOFactory.create_redis_dao_for_flask(

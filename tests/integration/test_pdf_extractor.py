@@ -8,7 +8,7 @@ Copyright: 2023 Translucent Computing Inc.
 import os
 import tempfile
 
-from src.openai_utils.job.text_processing.pdf_extractor import PDFTextExtractor
+from src.tekstack_assistant.job.text_processing.pdf_extractor import PDFTextExtractor
 
 from .pdf_create import PDF
 

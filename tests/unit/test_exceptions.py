@@ -6,7 +6,7 @@ Copyright: 2023 Translucent Computing Inc.
 Description: Unit test for the custom exceptions.
 """
 
-from src.openai_utils.exception.custom_exceptions import (
+from src.tekstack_assistant.exception.custom_exceptions import (
     Error,
     InvalidChatCompletionError,
     InvalidCompletionError,

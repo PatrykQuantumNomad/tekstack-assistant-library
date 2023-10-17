@@ -12,8 +12,8 @@ Copyright: 2023 Translucent Computing Inc.
 import pytest
 from testcontainers.redis import RedisContainer
 
-from src.openai_utils.dao.redis_dao import RedisDAO
-from src.openai_utils.dao.redis_dao_factory import RedisDAOFactory
+from src.tekstack_assistant.dao.redis_dao import RedisDAO
+from src.tekstack_assistant.dao.redis_dao_factory import RedisDAOFactory
 
 
 @pytest.fixture(scope="module")

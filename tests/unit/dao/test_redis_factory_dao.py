@@ -10,10 +10,10 @@ from unittest.mock import patch
 import pytest
 from redis import ConnectionPool
 
-from src.openai_utils.dao.redis_dao import RedisDAO
-from src.openai_utils.dao.redis_dao_factory import RedisDAOFactory
-from src.openai_utils.dao.redis_dao_json import JSONRedisDAO
-from src.openai_utils.dao.redis_dao_search import SearchRedisDAO
+from src.tekstack_assistant.dao.redis_dao import RedisDAO
+from src.tekstack_assistant.dao.redis_dao_factory import RedisDAOFactory
+from src.tekstack_assistant.dao.redis_dao_json import JSONRedisDAO
+from src.tekstack_assistant.dao.redis_dao_search import SearchRedisDAO
 
 
 # Mock for Redis ConnectionPool
@@ -24,7 +24,9 @@ class MockConnectionPool:
 
 def test_get_connection_pool():
     """Test the get_connection_pool method."""
-    with patch("src.openai_utils.dao.redis_dao_factory.RedisDAOFactory._connection_pool", None):
+    with patch(
+        "src.tekstack_assistant.dao.redis_dao_factory.RedisDAOFactory._connection_pool", None
+    ):
         pool = RedisDAOFactory.get_connection_pool("localhost", 6379, 0, "password", 10)
         assert isinstance(pool, ConnectionPool)
 
@@ -50,7 +52,9 @@ def test_multiple_dao_creations():
 
 def test_create_redis_dao_with_existing_pool_without_existing_pool():
     """Test the create_redis_dao_with_existing_pool method without an existing pool."""
-    with patch("src.openai_utils.dao.redis_dao_factory.RedisDAOFactory._connection_pool", None):
+    with patch(
+        "src.tekstack_assistant.dao.redis_dao_factory.RedisDAOFactory._connection_pool", None
+    ):
         with pytest.raises(
             ValueError,
             match="No existing connection pool found. Initialize the connection pool first.",
@@ -61,7 +65,7 @@ def test_create_redis_dao_with_existing_pool_without_existing_pool():
 def test_create_redis_dao_with_existing_pool_with_existing_pool():
     """Test the create_redis_dao_with_existing_pool method with an existing pool."""
     with patch(
-        "src.openai_utils.dao.redis_dao_factory.RedisDAOFactory._connection_pool",
+        "src.tekstack_assistant.dao.redis_dao_factory.RedisDAOFactory._connection_pool",
         MockConnectionPool(),
     ):
         dao = RedisDAOFactory.create_redis_dao_with_existing_pool(dao_type="redis")
@@ -69,7 +73,9 @@ def test_create_redis_dao_with_existing_pool_with_existing_pool():
 
 
 def test_create_redis_dao_with_existing_pool_no_pool():
-    with patch("src.openai_utils.dao.redis_dao_factory.RedisDAOFactory._connection_pool", None):
+    with patch(
+        "src.tekstack_assistant.dao.redis_dao_factory.RedisDAOFactory._connection_pool", None
+    ):
         with pytest.raises(ValueError):
             RedisDAOFactory.create_redis_dao_with_existing_pool(dao_type="redis")
 
@@ -101,7 +107,7 @@ def test_create_redis_dao_with_existing_pool_with_existing_pool_and_search_index
     """Test the create_redis_dao_with_existing_pool method with an existing pool and a search index name."""
     search_index_name = "test_index"
     with patch(
-        "src.openai_utils.dao.redis_dao_factory.RedisDAOFactory._connection_pool",
+        "src.tekstack_assistant.dao.redis_dao_factory.RedisDAOFactory._connection_pool",
         MockConnectionPool(),
     ):
         dao = RedisDAOFactory.create_redis_dao_with_existing_pool(

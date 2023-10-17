@@ -10,14 +10,15 @@ from unittest.mock import patch
 import pytest
 from redis.asyncio import ConnectionPool
 
-from src.openai_utils.dao.redis_dao_factory_async import AsyncRedisDAOFactory
-from src.openai_utils.dao.redis_dao_search_async import AsyncSearchRedisDAO
+from src.tekstack_assistant.dao.redis_dao_factory_async import AsyncRedisDAOFactory
+from src.tekstack_assistant.dao.redis_dao_search_async import AsyncSearchRedisDAO
 
 
 def test_get_connection_pool():
     """Test the get_connection_pool method."""
     with patch(
-        "src.openai_utils.dao.redis_dao_factory_async.AsyncRedisDAOFactory._connection_pool", None
+        "src.tekstack_assistant.dao.redis_dao_factory_async.AsyncRedisDAOFactory._connection_pool",
+        None,
     ):
         pool = AsyncRedisDAOFactory.get_connection_pool("localhost", 6379, 0, "password", 10)
         assert isinstance(pool, ConnectionPool)
@@ -47,7 +48,8 @@ def test_multiple_dao_creations():
 def test_create_redis_dao_with_existing_pool_without_existing_pool():
     """Test the create_redis_dao_with_existing_pool method without an existing pool."""
     with patch(
-        "src.openai_utils.dao.redis_dao_factory_async.AsyncRedisDAOFactory._connection_pool", None
+        "src.tekstack_assistant.dao.redis_dao_factory_async.AsyncRedisDAOFactory._connection_pool",
+        None,
     ):
         with pytest.raises(
             ValueError,
@@ -60,7 +62,8 @@ def test_create_redis_dao_with_existing_pool_without_existing_pool():
 
 def test_create_redis_dao_with_existing_pool_no_pool():
     with patch(
-        "src.openai_utils.dao.redis_dao_factory_async.AsyncRedisDAOFactory._connection_pool", None
+        "src.tekstack_assistant.dao.redis_dao_factory_async.AsyncRedisDAOFactory._connection_pool",
+        None,
     ):
         with pytest.raises(ValueError):
             AsyncRedisDAOFactory.create_redis_dao_with_existing_pool(

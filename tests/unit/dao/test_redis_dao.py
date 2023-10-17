@@ -10,7 +10,7 @@ from unittest.mock import MagicMock
 import pytest
 from redis import ConnectionPool
 
-from src.openai_utils.dao.redis_dao import RedisDAO
+from src.tekstack_assistant.dao.redis_dao import RedisDAO
 
 
 @pytest.fixture

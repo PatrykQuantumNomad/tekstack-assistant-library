@@ -29,10 +29,10 @@ from pytest import FixtureRequest
 from redis.commands.search.query import Query
 from testcontainers.redis import RedisContainer
 
-from src.openai_utils.dao.redis_dao_factory_async import AsyncRedisDAOFactory
-from src.openai_utils.dao.redis_dao_search_async import AsyncSearchRedisDAO
-from src.openai_utils.job.indexer.vector.redis_adapter import RedisAdapter
-from src.openai_utils.model.index import Vector
+from src.tekstack_assistant.dao.redis_dao_factory_async import AsyncRedisDAOFactory
+from src.tekstack_assistant.dao.redis_dao_search_async import AsyncSearchRedisDAO
+from src.tekstack_assistant.job.indexer.vector.redis_adapter import RedisAdapter
+from src.tekstack_assistant.model.index import Vector
 
 
 @pytest_asyncio.fixture(scope="function")

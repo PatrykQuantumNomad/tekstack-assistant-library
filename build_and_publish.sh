@@ -46,7 +46,7 @@ echo
 if [[ $REPLY =~ ^[Yy]$ ]]
 then
     log_message "INFO: Running stubgen..."
-    poetry run stubgen -p openai_utils -o $OUT_DIR/
+    poetry run stubgen -p tekstack_assistant -o $OUT_DIR/
 
     log_message "INFO: Copying stubgen output to $SRC_DIR/..."
     cp -rf $OUT_DIR/* $SRC_DIR/
