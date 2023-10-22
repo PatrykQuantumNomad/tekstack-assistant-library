@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "tekstack-assistant"
-version = "0.1.25"
+version = "0.1.31"
 description = "TEKStack assistant libary to support assistant implementations."
 authors = ["Patryk Golabek <patryk@translucentcomputing.com>"]
 readme = "README.md"
@@ -26,6 +26,7 @@ python-json-logger = "^2.0"
 slack_bolt = "^1"
 fastapi = "^0"
 marshmallow = "^3.19"
+pydantic-settings = "^2.0"
 
 [tool.poetry.dev-dependencies]
 pytest = "^7.4"

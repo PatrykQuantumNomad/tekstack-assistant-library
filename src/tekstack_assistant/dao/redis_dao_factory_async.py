@@ -6,11 +6,12 @@ Author: Patryk Golabek
 Company: Translucent Computing Inc.
 Copyright: 2023 Translucent Computing Inc.
 """
-from typing import Optional
+from typing import Optional, Union
 
 from redis.asyncio import ConnectionPool, RedisError
 
 from ..util.logger import AppLogger
+from .redis_dao_json_async import AsyncJSONRedisDAO
 from .redis_dao_search_async import AsyncSearchRedisDAO
 
 
@@ -73,7 +74,7 @@ class AsyncRedisDAOFactory:
         dao_type: str,
         connection_pool: ConnectionPool,
         search_index_name: Optional[str] = None,
-    ) -> AsyncSearchRedisDAO:
+    ) -> Union[AsyncSearchRedisDAO, AsyncJSONRedisDAO]:
         """
         Choose and return the appropriate DAO based on the dao_type.
 
@@ -83,7 +84,7 @@ class AsyncRedisDAOFactory:
             search_index_name (Optional[str]): The name of the index used by the Search client.
 
         Returns:
-            AsyncSearchRedisDAO: DAO object based on the specified type.
+            Union[AsyncSearchRedisDAO, AsyncJSONRedisDAO]: DAO object based on the specified type.
 
         Raises:
             ValueError: If an invalid dao_type is provided.
@@ -95,6 +96,8 @@ class AsyncRedisDAOFactory:
                 connection_pool=connection_pool,
                 search_index_name=search_index_name,
             )
+        elif dao_type == "json":
+            return AsyncJSONRedisDAO(connection_pool=connection_pool)
 
         raise ValueError(
             f"Invalid dao_type '{dao_type}'. Valid values are 'redis', 'json', and 'search'."
@@ -103,7 +106,7 @@ class AsyncRedisDAOFactory:
     @classmethod
     def create_redis_dao_with_existing_pool(
         cls, dao_type: str, search_index_name: Optional[str] = None
-    ) -> AsyncSearchRedisDAO:
+    ) -> Union[AsyncSearchRedisDAO, AsyncJSONRedisDAO]:
         """
         Create and return a new DAO object using the existing connection pool.
 
@@ -118,7 +121,7 @@ class AsyncRedisDAOFactory:
                 if an invalid dao_type is provided.
 
         Returns:
-            AsyncSearchRedisDAO: DAO object based on the specified type.
+            Union[AsyncSearchRedisDAO, AsyncJSONRedisDAO]: DAO object based on the specified type.
         """
         if cls._connection_pool is None:
             raise ValueError(
@@ -138,7 +141,7 @@ class AsyncRedisDAOFactory:
         max_connections: int,
         search_index_name: Optional[str] = None,
         decode_responses: bool = True,
-    ) -> AsyncSearchRedisDAO:
+    ) -> Union[AsyncSearchRedisDAO, AsyncJSONRedisDAO]:
         """
         Create and return a new DAO object using a new connection pool or existing one.
 
@@ -158,7 +161,7 @@ class AsyncRedisDAOFactory:
             ValueError: If an invalid dao_type is provided.
 
         Returns:
-            AsyncSearchRedisDAO: DAO object based on the specified type.
+            Union[AsyncSearchRedisDAO, AsyncJSONRedisDAO]: DAO object based on the specified type.
         """
         connection_pool = cls.get_connection_pool(
             host, port, db, password, max_connections, decode_responses

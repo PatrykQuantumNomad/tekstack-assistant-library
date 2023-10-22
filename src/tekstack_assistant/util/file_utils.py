@@ -10,41 +10,14 @@ Copyright: 2023 Translucent Computing Inc.
 """
 
 import json
-import logging
 from typing import Any, Union
 
-logger = logging.getLogger("app")
-
-
-class JSONFileError(Exception):
-    """Base exception for errors related to reading JSON files."""
-
-    def __init__(self, message_format: str, *args: Any):
-        message = message_format % args
-        super().__init__(message)
-
-
-class JSONFileNotFoundError(JSONFileError):
-    """Raised when the JSON file is not found."""
-
-    def __init__(self, filename: str):
-        super().__init__("JSON File '%s' not found.", filename)
-
-
-class JSONInvalidError(JSONFileError):
-    """Raised when the JSON file is invalid."""
-
-    def __init__(self, filename: str, error: str):
-        super().__init__("JSON File '%s' is not a valid JSON. Error: %s", filename, error)
-
-
-class JSONInvalidEncodingError(JSONFileError):
-    """Raised when the file encoding is not UTF-8."""
-
-    def __init__(self, filename: str, error: str):
-        super().__init__(
-            "JSON File '%s' does not use valid utf-8 encoding. Error: %s", filename, error
-        )
+from ..exception.custom_exceptions import (
+    JSONFileError,
+    JSONFileNotFoundError,
+    JSONInvalidEncodingError,
+    JSONInvalidError,
+)
 
 
 def load_json_file(filename: str) -> Union[Any, None]:

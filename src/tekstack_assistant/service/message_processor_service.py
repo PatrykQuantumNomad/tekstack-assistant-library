@@ -5,9 +5,9 @@ Copyright: 2023 Translucent Computing Inc.
 """
 from typing import Any
 
-from ..dao.redis_dao_json import JSONRedisDAO
-from ..flask.utils.flask_logger_config import FlaskLoggerConfig
+from ..dao.redis_dao_json_async import AsyncJSONRedisDAO
 from ..model.conversation import Conversation
+from ..util.logger import AppLogger
 from .redis_manager_service import RedisManagerService
 
 
@@ -91,8 +91,8 @@ class MessageProcessorService:
         return [text[i : i + max_chars] for i in range(0, len(text), max_chars)]
 
     @staticmethod
-    def invalid_block(
-        redis_dao: JSONRedisDAO, conversation: Conversation, response: str
+    async def invalid_block(
+        redis_dao: AsyncJSONRedisDAO, conversation: Conversation, response: str
     ) -> list[dict[str, Any]]:
         """
         Handle invalid SQL commands and generate a Slack response block.
@@ -110,7 +110,7 @@ class MessageProcessorService:
             list[dict[str, Any]]: A list of Slack block structures for the response.
 
         """
-        FlaskLoggerConfig.warn("Received invalid SQL command. Skipping execution.")
+        AppLogger.warning("Received invalid SQL command. Skipping execution.")
 
         # Compose the Slack blocks for the response
         blocks = [
@@ -121,6 +121,6 @@ class MessageProcessorService:
         ]
 
         # Remove the last message from the conversation. We only track valid commands.
-        RedisManagerService.remove_last_message_from_conversation(redis_dao, conversation)
+        await RedisManagerService.remove_last_message_from_conversation(redis_dao, conversation)
 
         return blocks

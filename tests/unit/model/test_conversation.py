@@ -19,7 +19,7 @@ from src.tekstack_assistant.model.message import Message
 @fixture
 def configuration_config() -> ConversationConfig:
     """Creates a new ConfigurationConfig to used with tests."""
-    return ConversationConfig("app1", "team1", "channel1", "thread1")
+    return ConversationConfig("team1", "channel1", "thread1")
 
 
 @fixture
@@ -31,11 +31,8 @@ def test_conversation(configuration_config: ConversationConfig) -> Conversation:
 def test_conversation_config_initialization():
     """Test that a configuration can be initialized."""
 
-    config = ConversationConfig(
-        app_id="app_id", team="team", channel="channel", thread_id="thread_id"
-    )
+    config = ConversationConfig(team="team", channel="channel", thread_id="thread_id")
 
-    assert config.app_id == "app_id"
     assert config.team == "team"
     assert config.channel == "channel"
     assert config.thread_id == "thread_id"
@@ -45,27 +42,21 @@ def test_conversation_config_initialization_failure():
     """Test failed initialization due to missing fields"""
 
     with pytest.raises(ValueError) as e:
-        ConversationConfig(app_id="", team="team", channel="channel", thread_id="thread_id")
+        ConversationConfig(team="", channel="channel", thread_id="thread_id")
 
-    assert str(e.value) == "app_id must be provided."
+    assert str(e.value) == "team must be provided."
 
 
 def test_conversation_config_equality():
     """Test the __eq__ method"""
 
-    config1 = ConversationConfig(
-        app_id="app_id", team="team", channel="channel", thread_id="thread_id1"
-    )
+    config1 = ConversationConfig(team="team", channel="channel", thread_id="thread_id1")
 
-    config2 = ConversationConfig(
-        app_id="app_id", team="team", channel="channel", thread_id="thread_id2"
-    )
+    config2 = ConversationConfig(team="team", channel="channel", thread_id="thread_id2")
 
     assert config1 != config2
 
-    config3 = ConversationConfig(
-        app_id="app_id", team="team", channel="channel", thread_id="thread_id1"
-    )
+    config3 = ConversationConfig(team="team", channel="channel", thread_id="thread_id1")
 
     assert config1 == config3
 
@@ -73,9 +64,7 @@ def test_conversation_config_equality():
 def test_conversation_config_hash():
     """Test the __hash__ method"""
 
-    config = ConversationConfig(
-        app_id="app_id", team="team", channel="channel", thread_id="thread_id"
-    )
+    config = ConversationConfig(team="team", channel="channel", thread_id="thread_id")
 
     assert hash(config) == hash("thread_id")
 
@@ -84,13 +73,13 @@ def test_conversation_config_equality(configuration_config: ConversationConfig):
     """Test the __eq__ method for ConversationConfig."""
 
     # Create a second config with the same parameters
-    same_config = ConversationConfig("app1", "team1", "channel1", "thread1")
+    same_config = ConversationConfig("team1", "channel1", "thread1")
 
     # They should be equal
     assert configuration_config == same_config
 
     # Create a third config with different parameters
-    different_config = ConversationConfig("app2", "team2", "channel2", "thread2")
+    different_config = ConversationConfig("team2", "channel2", "thread2")
 
     # They should not be equal
     assert configuration_config != different_config
@@ -99,9 +88,7 @@ def test_conversation_config_equality(configuration_config: ConversationConfig):
 def test_conversation_config_str(configuration_config: ConversationConfig):
     """Test the __str__ method for ConversationConfig."""
 
-    expected_str = (
-        "{'app_id': 'app1', 'team': 'team1', 'channel': 'channel1', 'thread_id': 'thread1'}"
-    )
+    expected_str = "{'team': 'team1', 'channel': 'channel1', 'thread_id': 'thread1'}"
 
     assert str(configuration_config) == expected_str
 
@@ -209,7 +196,6 @@ def test_conversation_to_from_json(test_conversation: Conversation):
     config: ConversationConfig = test_conversation.config
     new_config: ConversationConfig = new_conversation.config
 
-    assert config.app_id == new_config.app_id
     assert config.team == new_config.team
     assert config.channel == new_config.channel
     assert config.thread_id == new_config.thread_id
@@ -355,7 +341,7 @@ def test_conversation_str(test_conversation: Conversation):
     test_conversation.add_system_message("System check completed.")
 
     expected_output = (
-        "Conversation(config={'app_id': 'app1', 'team': 'team1', 'channel': "
+        "Conversation(config={'team': 'team1', 'channel': "
         "'channel1', 'thread_id': 'thread1'}, history=['Message(role=user, "
         "content=Hello!, order=1)', 'Message(role=system, "
         "content=System check completed., order=2)'])"

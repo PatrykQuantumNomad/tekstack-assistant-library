@@ -20,8 +20,6 @@ class ConversationConfig:
 
     Attributes:
     ----------
-    app_id : str
-        ID of the Slack application. Default is an empty string.
     team : str
         Slack team or workspace. Default is an empty string.
     channel : str
@@ -30,7 +28,6 @@ class ConversationConfig:
         ID of the thread in Slack where the conversation is happening. Default is an empty string.
     """
 
-    app_id: str
     team: str
     channel: str
     thread_id: str
@@ -267,7 +264,6 @@ class Conversation:
             raise ValueError("History is required.")
 
         return {
-            "app_id": self.config.app_id,
             "team": self.config.team,
             "channel": self.config.channel,
             "thread_id": self.config.thread_id,
@@ -290,9 +286,7 @@ class Conversation:
         history: list[Message] = [Message.from_dict(message) for message in data["history"]]
         history.sort(key=lambda message: message.order)
         return cls(
-            config=ConversationConfig(
-                data["app_id"], data["team"], data["channel"], data["thread_id"]
-            ),
+            config=ConversationConfig(data["team"], data["channel"], data["thread_id"]),
             history=history,
             was_loaded=True,
         )

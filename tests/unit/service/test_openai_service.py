@@ -230,7 +230,7 @@ def test_process_message_use_case(mock_openai_create: MagicMock):
     # Define the input parameters
     params = OpenAIService.set_params(model="blah")
     conversation = Conversation(
-        config=ConversationConfig(app_id="blah", team="blah", channel="blah", thread_id="123"),
+        config=ConversationConfig(team="blah", channel="blah", thread_id="123"),
         history=[
             Message("system", "You are a helpful assistant."),
             Message("user", "Knock knock."),
