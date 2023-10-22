@@ -8,7 +8,8 @@ Description: Unit test for the Utils module.
 
 import os
 from importlib import reload
-from typing import Any
+from typing import Any, Generator
+from unittest.mock import MagicMock
 
 import openai
 import pytest
@@ -23,6 +24,13 @@ from src.tekstack_assistant.exception.custom_exceptions import (
 from src.tekstack_assistant.model.conversation import Conversation, ConversationConfig
 from src.tekstack_assistant.model.message import Message
 from src.tekstack_assistant.service.openai_service import OpenAIService
+
+
+@pytest.fixture(autouse=True)
+def mock_openai_create(mocker: MockerFixture) -> Generator[MagicMock, None, None]:
+    mock = mocker.patch("openai.ChatCompletion.create")
+    yield mock
+    mock.reset_mock()
 
 
 def test_set_params() -> None:
@@ -211,14 +219,11 @@ def test_process_prompt_retries_on_error(mocker: MockerFixture):
     assert mock_create.call_count == 2
 
 
-def test_process_message_use_case(mocker: MockerFixture):
+def test_process_message_use_case(mock_openai_create: MagicMock):
     """Test process_message execution with openai mocks."""
 
-    # Create a mock for 'openai.ChatCompletion.create'
-    mock_create = mocker.patch("openai.ChatCompletion.create")
-
     # Mock the API response
-    mock_create.return_value = {
+    mock_openai_create.return_value = {
         "choices": [{"message": {"role": "user", "content": "Orange who?"}}]
     }
 
@@ -241,7 +246,7 @@ def test_process_message_use_case(mocker: MockerFixture):
     assert response.content == "Orange who?"
 
     # Assert the call parameters of openai.ChatCompletion.create
-    mock_create.assert_called_with(
+    mock_openai_create.assert_called_with(
         model=params["model"],
         messages=conversation.to_dict_for_open_ai(),
         temperature=params["temperature"],
@@ -254,43 +259,12 @@ def test_process_message_use_case(mocker: MockerFixture):
     )
 
 
-def test_process_message_retry_behavior(mocker: MockerFixture):
-    """Test process_message retries with openai mocks."""
-
-    # Create a mock for 'openai.ChatCompletion.create'
-    mock_create = mocker.patch("openai.ChatCompletion.create")
-
-    # Define the side effect to raise an exception twice and return
-    # a specific value on the third call
-    side_effect = [
-        Exception("Deliberate failure."),
-        Exception("Deliberate failure."),
-        {"choices": [{"message": {"role": "user", "content": "Hello"}}]},
-    ]
-    mock_create.side_effect = side_effect
-
-    # Define parameters for the function
-    params = OpenAIService.set_params(model="blah")
-
-    # Call the function. Given the setup of the mock, the first
-    # two calls will fail and the third call will succeed.
-    # If the function correctly handles the exceptions and retries,
-    # this line will execute without raising an exception.
-    result: Message = OpenAIService.process_message(params, [{"role": "user", "content": "Hello"}])
-
-    # Assert that the function executes without raising an exception
-    assert result is not None
-
-
-def test_process_message_retry_on_api_failure(mocker: MockerFixture):
+def test_process_message_retry_on_api_failure(mock_openai_create: MagicMock):
     """Test process_message retries with errors with openai mocks."""
-
-    # Create a mock for 'openai.ChatCompletion.create'
-    mock_create = mocker.patch("openai.ChatCompletion.create")
 
     # Setup the mock to simulate an API error on the first call to 'openai.ChatCompletion.create'
     # and a successful API call on the second attempt.
-    mock_create.side_effect = [
+    mock_openai_create.side_effect = [
         Exception("API Error"),
         {"choices": [{"message": {"role": "user", "content": "Hello"}}]},
     ]
@@ -308,7 +282,7 @@ def test_process_message_retry_on_api_failure(mocker: MockerFixture):
 
     # Assert that 'openai.Completion.create' was called twice. This checks if process_prompt retried
     # the API call after the initial API error.
-    assert mock_create.call_count == 2
+    assert mock_openai_create.call_count == 2
 
     # Assert that process_message returns the expected result on the second API call.
     # This checks if process_message correctly handles the returned result

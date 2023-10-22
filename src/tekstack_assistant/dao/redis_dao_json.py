@@ -6,6 +6,7 @@ Author: Patryk Golabek
 Company: Translucent Computing Inc.
 Copyright: 2023 Translucent Computing Inc.
 """
+from datetime import timedelta
 from typing import Any, Optional
 
 from redis import ConnectionPool, Redis
@@ -103,3 +104,28 @@ class JSONRedisDAO:
         except ResponseError as exc:
             AppLogger.exception("Failed to merge JSON. Error: %s", str(exc))
             return False
+
+    def set_and_expire_json(self, key: str, value: dict[str, Any], expire_time: timedelta) -> bool:
+        """
+        Store a Python dictionary in Redis as a JSON object and set an expiration time.
+
+        Args:
+            key (str): The key used to store the JSON object in Redis.
+            value (Any): The JSON object to store in Redis.
+            expire_time (timedelta): The expiration time for the JSON object.
+
+        Returns
+            True if the operation was successful, False otherwise.
+
+        This method uses the RedisJSON module to store a dictionary as a JSON object in Redis.
+        The RedisJSON module provides a set of commands that allow manipulating JSON values
+        just like any other Redis data type.
+        """
+        return_value: bool = False
+
+        return_value = self.set_json(key, value)
+
+        if return_value:
+            self.client.expire(key, expire_time)
+
+        return return_value

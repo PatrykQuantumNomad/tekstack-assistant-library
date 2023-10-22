@@ -1,0 +1,53 @@
+{
+    "token": "o2p5eSUEWtu3XNUaSNzBuPec",
+    "team_id": "T0ED4M2TH",
+    "context_team_id": "T0ED4M2TH",
+    "context_enterprise_id": null,
+    "api_app_id": "A05FJ26SJ2V",
+    "event": {
+        "client_msg_id": "c9b152ea-8468-4d78-a119-4265b729cf34",
+        "type": "message",
+        "text": "<@U05F5D65RTL> do you know about app modern?",
+        "user": "U0ED0KWKX",
+        "ts": "1689611663.366259",
+        "blocks": [
+            {
+                "type": "rich_text",
+                "block_id": "uYCel",
+                "elements": [
+                    {
+                        "type": "rich_text_section",
+                        "elements": [
+                            {
+                                "type": "user",
+                                "user_id": "U05F5D65RTL"
+                            },
+                            {
+                                "type": "text",
+                                "text": " do you know about app modern?"
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "team": "T0ED4M2TH",
+        "channel": "C05F843AUTW",
+        "event_ts": "1689611663.366259",
+        "channel_type": "channel"
+    },
+    "type": "event_callback",
+    "event_id": "Ev05HS6A36HX",
+    "event_time": 1689611663,
+    "authorizations": [
+        {
+            "enterprise_id": null,
+            "team_id": "T0ED4M2TH",
+            "user_id": "U05F5D65RTL",
+            "is_bot": true,
+            "is_enterprise_install": false
+        }
+    ],
+    "is_ext_shared_channel": false,
+    "event_context": "4-eyJldCI6Im1lc3NhZ2UiLCJ0aWQiOiJUMEVENE0yVEgiLCJhaWQiOiJBMDVGSjI2U0oyViIsImNpZCI6IkMwNUY4NDNBVVRXIn0"
+}

@@ -1,9 +1,0 @@
-from flask import Flask, Request
-from typing import Dict, Optional, Type, TypeVar
-from werkzeug.local import LocalProxy as LocalProxy
-
-T = TypeVar('T')
-
-def get_config_value(config: Dict[str, T], name: str, type_: Type[T], default: Optional[T] = ...) -> T: ...
-def log_request(request: LocalProxy[Request], app: LocalProxy[Flask]) -> None: ...
-def log_error(request: LocalProxy[Request], app: LocalProxy[Flask], error_message: str) -> None: ...

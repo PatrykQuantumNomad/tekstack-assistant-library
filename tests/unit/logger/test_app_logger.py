@@ -7,32 +7,12 @@ Description: Unit test for the AppLogger class.
 """
 import concurrent.futures
 import logging
+import logging.config
 
 import pytest
 from tenacity import RetryCallState, Retrying
 
 from src.tekstack_assistant.util.logger import AppLogger
-
-
-def test_singleton():
-    """Test if the singleton instance is unique"""
-    logger1 = AppLogger.get_logger()
-    logger2 = AppLogger.get_logger()
-
-    assert logger1 is logger2, "Singleton instance is not unique"
-
-    logger1.debug("Testing message 1")
-    logger2.debug("Testing message 2")
-
-
-def test_singleton_pattern():
-    """Test singleton pattern"""
-    # Create two instances of the AppLogger class
-    instance1 = AppLogger()
-    instance2 = AppLogger()
-
-    # Check that both instances are the same object (i.e., the same instance)
-    assert instance1 is instance2
 
 
 def test_get_logger():
@@ -99,10 +79,39 @@ def test_log_retry_attempt(caplog: pytest.LogCaptureFixture):
 
 
 def test_providing_pre_configured_logger():
-    """Test providing pre-configured logger"""
+    """Test providing pre-configured logger using the configure function"""
 
-    logger_pre_conf = logging.getLogger(name="test_logger")
+    # Creating a custom logging configuration
+    custom_config = {
+        "version": 1,
+        "formatters": {
+            "default": {
+                "format": "%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+            },
+        },
+        "handlers": {
+            "console": {
+                "class": "logging.StreamHandler",
+                "formatter": "default",
+            },
+        },
+        "loggers": {
+            "tekstack_assistant": {
+                "handlers": ["console"],
+                "level": "DEBUG",
+            },
+        },
+    }
 
-    logger = AppLogger.get_logger(logger=logger_pre_conf)
+    # Configure AppLogger using the custom configuration
+    logging.config.dictConfig(custom_config)
 
-    assert logger.name == logger_pre_conf.name
+    # Fetch the logger from AppLogger
+    logger = AppLogger.get_logger()
+
+    # Assertions to ensure the logger is correctly configured
+    assert logger.name == "tekstack_assistant"
+    assert logger.level == logging.DEBUG
+    assert len(logger.handlers) == 1
+    assert isinstance(logger.handlers[0], logging.StreamHandler)
+    assert isinstance(logger.handlers[0].formatter, logging.Formatter)

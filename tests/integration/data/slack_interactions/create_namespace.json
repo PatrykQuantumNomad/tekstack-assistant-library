@@ -1,0 +1,93 @@
+{
+    "message": {
+      "app_id": "A05FJ26SJ2V",
+      "ts": "1691233969.035329",
+      "parent_user_id": "U0ECZ07S8",
+      "user": "U05F5D65RTL",
+      "text": "```\\n kubectl create namespace test\\n``` Apply button Reject button",
+      "type": "message",
+      "team": "T0ED4M2TH",
+      "bot_id": "B05FV4KDMDE",
+      "thread_ts": "1691233965.674959",
+      "blocks": [
+        {
+          "block_id": "lYBzh",
+          "type": "section",
+          "text": {
+            "text": "```\\n kubectl create namespace test\\n```",
+            "type": "mrkdwn",
+            "verbatim": false
+          }
+        },
+        {
+          "block_id": "xos",
+          "type": "actions",
+          "elements": [
+            {
+              "value": "click_approve_state_change",
+              "text": {
+                "text": "Apply",
+                "type": "plain_text",
+                "emoji": true
+              },
+              "type": "button",
+              "action_id": "button-action-approve-state-change",
+              "style": "danger"
+            },
+            {
+              "value": "click_reject_state_change",
+              "text": {
+                "text": "Reject",
+                "type": "plain_text",
+                "emoji": true
+              },
+              "type": "button",
+              "action_id": "button-action-reject-state-change"
+            }
+          ]
+        }
+      ]
+    },
+    "actions": [
+      {
+        "value": "click_approve_state_change",
+        "block_id": "xos",
+        "action_ts": "1691234004.716455",
+        "text": {
+          "text": "Apply",
+          "type": "plain_text",
+          "emoji": true
+        },
+        "type": "button",
+        "action_id": "button-action-approve-state-change",
+        "style": "danger"
+      }
+    ],
+    "user": {
+      "name": "patrykattc",
+      "id": "U0ECZ07S8",
+      "team_id": "T0ED4M2TH",
+      "username": "patrykattc"
+    },
+    "container": {
+      "is_ephemeral": false,
+      "channel_id": "C05F843AUTW",
+      "type": "message",
+      "thread_ts": "1691233965.674959",
+      "message_ts": "1691233969.035329"
+    },
+    "trigger_id": "5696159575026.14446716935.69685a6f693e10b4471fb64b700d0f1a",
+    "channel": {
+      "name": "kube-bot",
+      "id": "C05F843AUTW"
+    },
+    "api_app_id": "A05FJ26SJ2V",
+    "type": "block_actions",
+    "response_url": "https://hooks.slack.com/actions/T0ED4M2TH/5681613005367/Cn2nZIndnhKmCFnSXikP4eFn",
+    "team": {
+      "id": "T0ED4M2TH",
+      "domain": "translucent"
+    },
+    "token": "o2p5eSUEWtu3XNUaSNzBuPec",
+    "is_enterprise_install": false
+  }

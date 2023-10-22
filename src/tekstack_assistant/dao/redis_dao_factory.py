@@ -69,7 +69,7 @@ class RedisDAOFactory:
         AppLogger.info("Connection pool reset.")
 
     @classmethod
-    def _choose_dao(
+    def choose_dao(
         cls,
         dao_type: str,
         connection_pool: ConnectionPool,
@@ -130,7 +130,7 @@ class RedisDAOFactory:
                 "No existing connection pool found. Initialize the connection pool first."
             )
 
-        return cls._choose_dao(dao_type, cls._connection_pool, search_index_name)
+        return cls.choose_dao(dao_type, cls._connection_pool, search_index_name)
 
     @classmethod
     def create_redis_dao(
@@ -169,4 +169,4 @@ class RedisDAOFactory:
             host, port, db, password, max_connections, decode_responses
         )
 
-        return cls._choose_dao(dao_type, connection_pool, search_index_name)
+        return cls.choose_dao(dao_type, connection_pool, search_index_name)
