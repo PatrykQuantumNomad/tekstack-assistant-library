@@ -8,7 +8,6 @@ Copyright: 2023 Translucent Computing Inc.
 
 from typing import Any, Generator, List
 
-import tiktoken
 from tiktoken import Encoding
 
 from .text_chunking_interface import BaseTextChunker

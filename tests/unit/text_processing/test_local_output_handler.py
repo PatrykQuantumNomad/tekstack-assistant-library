@@ -1,5 +1,5 @@
 """
-Description: Unit test for the LocalOutputHandler.
+Unit test for the LocalOutputHandler.
 
 Author: Patryk Golabek
 Company: Translucent Computing Inc.

@@ -17,6 +17,12 @@ import yaml
 
 from .pdf_extractor import PDFTextExtractor
 from .registry import text_processing_component_registry
+from .semantic_kernel_chunkers import (
+    MarkdownLineChunker,
+    MarkdownParagraphChunker,
+    PlainTextLineChunker,
+    PlainTextParagraphChunker,
+)
 from .text_chunking import FixedSizeTextChunker, OpenAITokenTextChunker
 from .text_processing_output import LocalOutputHandler
 
@@ -53,6 +59,18 @@ class BaseTextProcessing(ABC):
         )
         text_processing_component_registry.register_output_handler(
             "nexa_output_local", LocalOutputHandler
+        )
+        text_processing_component_registry.register_chunker(
+            "nexa_chunker_plain_text_line", PlainTextLineChunker
+        )
+        text_processing_component_registry.register_chunker(
+            "nexa_chunker_plain_text_paragraph", PlainTextParagraphChunker
+        )
+        text_processing_component_registry.register_chunker(
+            "nexa_chunker_markdown_line", MarkdownLineChunker
+        )
+        text_processing_component_registry.register_chunker(
+            "nexa_chunker_markdown_paragraph", MarkdownParagraphChunker
         )
 
     @abstractmethod

@@ -1,4 +1,11 @@
-from unittest.mock import Mock, patch
+"""
+Unit test for the PDF text extractor class.
+
+Author: Patryk Golabek
+Company: Translucent Computing Inc.
+Copyright: 2023 Translucent Computing Inc.
+"""
+from unittest.mock import patch
 
 import pytest
 

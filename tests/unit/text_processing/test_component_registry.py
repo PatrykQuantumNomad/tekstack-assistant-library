@@ -1,3 +1,10 @@
+"""
+Unit test for the text processing component registry.
+
+Author: Patryk Golabek
+Company: Translucent Computing Inc.
+Copyright: 2023 Translucent Computing Inc.
+"""
 from typing import List
 
 import pytest

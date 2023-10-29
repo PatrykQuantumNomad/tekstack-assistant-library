@@ -1,5 +1,5 @@
 """
-Description: Unit test for the FileTextProcessing.
+Unit test for the FileTextProcessing.
 
 Author: Patryk Golabek
 Company: Translucent Computing Inc.

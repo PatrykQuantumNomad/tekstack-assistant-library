@@ -24,6 +24,7 @@ class RedisAppSettings(BaseSettings):
     openai_api_key: str
     openai_chat_completions_model: str
     openai_completions_model: str
+    openai_embedding_model: str
 
     redis_host: str = "localhost"
     redis_port: int = 6379
