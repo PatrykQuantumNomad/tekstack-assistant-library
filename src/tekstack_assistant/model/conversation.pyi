@@ -1,7 +1,9 @@
 from .message import Message as Message
 from _typeshed import Incomplete
+from dataclasses import dataclass
 from typing import Any, Optional
 
+@dataclass
 class ConversationConfig:
     team: str
     channel: str

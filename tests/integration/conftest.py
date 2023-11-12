@@ -13,8 +13,8 @@ import os
 from typing import Any, Coroutine, Generator
 
 import nest_asyncio
-import openai
 import pytest
+from openai import AsyncOpenAI
 from testcontainers.redis import RedisContainer
 
 # import fixtures
@@ -44,11 +44,17 @@ def load_dotenv() -> None:
 
 
 @pytest.fixture(scope="module")
-def set_openai_key(load_dotenv) -> None:
+def openai_client(load_dotenv) -> AsyncOpenAI:
     """Set OpenAI API key using an environment variable."""
-    openai.api_key = os.getenv("OPENAI_API_KEY")
-    if openai.api_key is None:
-        raise Exception("OPENAI_API_KEY is not set in the environment variables.")
+    api_key = os.getenv("OPENAI_API_KEY")
+    if api_key is None:
+        raise ValueError("OPENAI_API_KEY is not set in the environment variables.")
+
+    org_id = os.getenv("OPENAI_ORG_ID")
+    if org_id is None:
+        raise ValueError("OPENAI_ORG_ID is not set in the environment variables.")
+
+    return AsyncOpenAI(api_key=api_key, organization=org_id)
 
 
 @pytest.fixture(scope="module")

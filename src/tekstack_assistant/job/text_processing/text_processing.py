@@ -7,6 +7,7 @@ Copyright: 2023 Translucent Computing Inc.
 """
 
 import os
+import traceback
 from typing import Any, Dict, Generator, List, Union
 
 from ...util.logger import AppLogger
@@ -93,6 +94,7 @@ class FileTextProcessing(BaseTextProcessing):
             except Exception as exc:
                 # Log or handle the error if a specific PDF fails to process
                 AppLogger.exception("Failed to process %s due to error: %s", file_path, str(exc))
+                AppLogger.error("Stack trace: %s", traceback.format_exc())
 
     def extract_and_chunk(self, file_path: str) -> Generator[Dict[str, Any], None, None]:
         """

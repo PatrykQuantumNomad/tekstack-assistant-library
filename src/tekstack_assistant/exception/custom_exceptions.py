@@ -53,11 +53,15 @@ class CommandExecutionError(BusinessLogicError):
 
 
 class InvalidChatCompletionError(Error):
-    """Custom exception for invalid chat completion errors."""
+    """Custom exception for invalid OpenAI chat completion errors."""
 
 
 class InvalidCompletionError(Error):
-    """Custom exception for invalid completion errors."""
+    """Custom exception for invalid OpenAI completion errors."""
+
+
+class InvalidEmbeddingError(Error):
+    """Custom exception for invalid OpenAI completion errors."""
 
 
 class IndexingError(Error):

@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "tekstack-assistant"
-version = "0.1.32"
+version = "0.1.41"
 description = "TEKStack assistant libary to support assistant implementations."
 authors = ["Patryk Golabek <patryk@translucentcomputing.com>"]
 readme = "README.md"
@@ -10,7 +10,7 @@ build-and-publish = 'run_build_and_publish:main'
 
 [tool.poetry.dependencies]
 python = "^3.9"
-openai = "^0.27"
+openai = "^1.2"
 termcolor = "^2.3"
 tenacity = "^8.2"
 numpy = "^1.24"
@@ -18,8 +18,7 @@ tiktoken = "^0.4"
 aiohttp = "^3.8"
 aiofile = "^3.8"
 aiolimiter = "^1.1"
-textract = "^1.6"
-pdfminer = "20191125"
+pypdf="^3.17"
 PyYAML = "^6.0"
 redis = "^5"
 python-json-logger = "^2.0"
@@ -29,6 +28,8 @@ marshmallow = "^3.19"
 pydantic-settings = "^2.0"
 
 [tool.poetry.dev-dependencies]
+google-auth = "^2.23"
+"keyrings.google-artifactregistry-auth-gcloud" = "1.1.4"
 pytest = "^7.4"
 pytest-mock = "^3.11"
 pytest-cov = "^4.1"
@@ -54,6 +55,7 @@ fpdf2 = "2.7.5"
 webencodings = "0.5.1"
 testcontainers ="^3.7.1"
 nest-asyncio = "^1.5"
+six="1.16.0"
 
 [build-system]
 requires = ["poetry-core>=1.0.0"]

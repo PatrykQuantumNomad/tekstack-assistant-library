@@ -19,8 +19,8 @@ Author: Patryk Golabek
 import os
 from typing import Any, Callable
 
-from openai import InvalidRequestError
-from tenacity import retry, retry_if_not_exception_type, stop_after_attempt, wait_random_exponential
+from openai import APIError
+from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_random_exponential
 
 from .logger import AppLogger
 
@@ -28,12 +28,12 @@ from .logger import AppLogger
 def retry_configurable() -> Callable[..., Any]:
     """This function returns a retry decorator with a configuration that depends on the
     MAX_ATTEMPTS environment variable.
-    The decorator will automatically retry the decorated function or method when an exception occurs,
-    with the following strategy:
+    The decorator will automatically retry the decorated function or method when an
+    exception occurs, with the following strategy:
     - re-raise the last exception if all retry attempts fail
     - wait for an exponentially increasing amount of time between retries
     - stop after a maximum number of attempts
-    - only retry if the exception is not an InvalidRequestError
+    - only retry if the exception is an APIError
     The decorator also logs the retry attempt and exception information using the AppLogger.
     The MAX_ATTEMPTS environment variable determines the maximum number of retry attempts.
     If MAX_ATTEMPTS is not set, the default value is 6.
@@ -47,6 +47,6 @@ def retry_configurable() -> Callable[..., Any]:
         reraise=True,
         wait=wait_random_exponential(min=1, max=5),
         stop=stop_after_attempt(max_attempts),
-        retry=retry_if_not_exception_type(InvalidRequestError),
+        retry=retry_if_exception_type(APIError),
         after=AppLogger.log_retry_attempt,
     )

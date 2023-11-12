@@ -41,7 +41,7 @@ class PDF(FPDF):
         # Set the text color to gray
         self.set_text_color(128)  # RGB
         # Print the page number
-        self.cell(0, 10, f"Page {self.page_no()}", align="C")
+        self.cell(0, 10, f"Footer - Page {self.page_no()}", align="C")
 
     def section_title(self, label: str) -> None:
         """
@@ -77,6 +77,23 @@ class PDF(FPDF):
         self.set_font(style="I")
         self.cell(0, 5, "(end of excerpt)")
 
+    def section_body_text(self, text: str) -> None:
+        """
+        Add the body of a section to the PDF document.
+
+        Args:
+            text (str): The section text.
+        """
+        # Set the font for the chapter body (Times, normal, size 12)
+        self.set_font("Times", size=12)
+        # Print the text, adding a new line after each sentence
+        self.multi_cell(0, 5, text)
+        # Add a line break
+        self.ln()
+        # Print "end of excerpt" in italics
+        self.set_font(style="I")
+        self.cell(0, 5, "(end of excerpt)")
+
     def print_section(self, title: str, filepath: str):
         """
         Add a chapter to the PDF document.
@@ -90,3 +107,17 @@ class PDF(FPDF):
         # Add the section title and body
         self.section_title(title)
         self.section_body(filepath)
+
+    def print_section_text(self, title: str, text: str):
+        """
+        Add a chapter to the PDF document.
+
+        Args:
+            title (str): The chapter title.
+            text (str): The section text.
+        """
+        # Add a new page
+        self.add_page()
+        # Add the section title and body
+        self.section_title(title)
+        self.section_body_text(text)
