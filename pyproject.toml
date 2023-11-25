@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "tekstack-assistant"
-version = "0.1.41"
+version = "0.1.43"
 description = "TEKStack assistant libary to support assistant implementations."
 authors = ["Patryk Golabek <patryk@translucentcomputing.com>"]
 readme = "README.md"

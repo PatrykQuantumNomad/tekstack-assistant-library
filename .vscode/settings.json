@@ -2,9 +2,6 @@
     "window.zoomLevel": 1,
     "workbench.tree.indent": 20,
     "editor.cursorStyle": "block-outline",
-    "editor.cursorBlinking": "smooth",
-    "editor.minimap.renderCharacters": false,
-    "editor.minimap.size": "fill",
     "files.autoSave": "afterDelay",
     "files.autoSaveDelay": 3000,
     "files.exclude": {

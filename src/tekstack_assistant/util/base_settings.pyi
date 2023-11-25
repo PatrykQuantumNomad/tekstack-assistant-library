@@ -7,6 +7,7 @@ class RedisAppSettings(BaseSettings):
     slack_client_id: str
     slack_client_secret: str
     openai_api_key: str
+    openai_org_id: str
     openai_chat_completions_model: str
     openai_completions_model: str
     openai_embedding_model: str

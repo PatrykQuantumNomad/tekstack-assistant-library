@@ -1,0 +1,36 @@
+from ..model.message import Message as Message
+from ..util.logger import AppLogger as AppLogger
+from openai import AsyncOpenAI
+from openai.pagination import AsyncCursorPage as AsyncCursorPage
+from openai.types.beta.assistant import Assistant as Assistant
+from openai.types.beta.assistant_deleted import AssistantDeleted as AssistantDeleted
+from openai.types.beta.thread import Thread as Thread
+from openai.types.beta.threads.run import Run as Run
+from openai.types.beta.threads.thread_message import ThreadMessage as ThreadMessage
+from openai.types.file_deleted import FileDeleted as FileDeleted
+from openai.types.file_object import FileObject as FileObject
+from typing import List
+
+class OpenAIAssistantService:
+    @staticmethod
+    def create_async_client(api_key: str, organization: str) -> AsyncOpenAI: ...
+    @staticmethod
+    async def create_retrieval_assistant(client: AsyncOpenAI, name: str, instructions: str, description: str, model: str, file_ids: List[str]) -> Assistant: ...
+    @staticmethod
+    async def delete_assistant(client: AsyncOpenAI, assistant: Assistant) -> bool: ...
+    @staticmethod
+    async def create_thread(client: AsyncOpenAI) -> Thread: ...
+    @staticmethod
+    async def create_message_text(client: AsyncOpenAI, thread: Thread, message: str) -> ThreadMessage: ...
+    @staticmethod
+    async def create_thread_run(client: AsyncOpenAI, assistant: Assistant, thread: Thread, instructions: str) -> Run: ...
+    @staticmethod
+    async def create_file(client: AsyncOpenAI, file_path: str) -> str: ...
+    @staticmethod
+    async def delete_file(client: AsyncOpenAI, file_id: str) -> bool: ...
+    @staticmethod
+    async def response(client: AsyncOpenAI, thread: Thread, run: Run) -> List[Message]: ...
+    @staticmethod
+    async def get_run_status(client: AsyncOpenAI, thread_id: str, run_id: str, max_attempts: int, delay: int) -> str: ...
+    @staticmethod
+    async def get_text_messages(client: AsyncOpenAI, thread_id: str) -> List[Message]: ...
