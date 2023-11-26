@@ -5,12 +5,13 @@ Author: Patryk Golabek
 Company: Translucent Computing Inc.
 Copyright: 2023 Translucent Computing Inc.
 """
-from unittest.mock import AsyncMock, mock_open
+from unittest.mock import AsyncMock, create_autospec, mock_open
 
 import pytest
 from openai._exceptions import OpenAIError
 from pytest_mock import MockerFixture
 
+from src.tekstack_assistant.model.message import Message
 from src.tekstack_assistant.service.assistant_service import OpenAIAssistantService
 
 
@@ -306,42 +307,6 @@ async def test_get_run_status_completed(mocker: MockerFixture):
 
 
 @pytest.mark.asyncio
-async def test_get_text_messages_success(mocker: MockerFixture):
-    """Test get text message."""
-    # Mock dependencies
-    mock_client = mocker.Mock()
-    mock_message = mocker.Mock(
-        role="assistant", content=[mocker.Mock(type="text", text=mocker.Mock(value="Test Message"))]
-    )
-    mock_client.beta.threads.messages.list = AsyncMock(return_value=[("data", [mock_message])])
-
-    # Test data
-    test_thread_id = "test_thread_id"
-
-    # Call the static method
-    messages = await OpenAIAssistantService.get_text_messages(mock_client, test_thread_id)
-
-    # Assert
-    assert len(messages) == 1
-    assert messages[0].content == "Test Message"
-
-
-@pytest.mark.asyncio
-async def test_get_text_messages_openai_error(mocker: MockerFixture):
-    """Test list message failing with error."""
-    # Mock dependencies to raise OpenAIError when calling the API
-    mock_client = mocker.Mock()
-    mock_client.beta.threads.messages.list = AsyncMock(side_effect=OpenAIError)
-
-    # Test data
-    test_thread_id = "test_thread_id"
-
-    # Assert that OpenAIError is raised
-    with pytest.raises(OpenAIError):
-        await OpenAIAssistantService.get_text_messages(mock_client, test_thread_id)
-
-
-@pytest.mark.asyncio
 async def test_get_run_status_incomplete(mocker: MockerFixture):
     """Test get_run_status incomplete path."""
     # Mock dependencies
@@ -387,3 +352,151 @@ async def test_response_incomplete_run(mocker: MockerFixture):
     OpenAIAssistantService.get_run_status.assert_called_once_with(
         mock_client, mock_thread.id, mock_run.id, 20, 5
     )
+
+
+@pytest.mark.asyncio
+async def test_get_text_messages_success(mocker: MockerFixture):
+    """Test get text message."""
+
+    # Create mock messages
+    mocked_messages = [
+        mocker.Mock(
+            role="assistant",
+            content=[mocker.Mock(type="text", text=mocker.Mock(value="Test Message"))],
+        ),
+    ]
+
+    # Create an async generator function to simulate the messages
+    async def async_gen():
+        for message in mocked_messages:
+            yield message
+
+    # Create a mock for the client
+    mock_client = mocker.MagicMock()
+    mock_client.beta.threads.messages.list = create_autospec(
+        lambda thread_id, order: async_gen(), return_value=async_gen()
+    )
+
+    # Test data
+    test_thread_id = "test_thread_id"
+
+    # Call the static method
+    messages = await OpenAIAssistantService.get_text_messages(mock_client, test_thread_id)
+
+    # Assert
+    assert len(messages) == 1
+    assert messages[0].content == "Test Message"
+
+
+@pytest.mark.asyncio
+async def test_get_text_messages_openai_error(mocker: MockerFixture):
+    """Test list message failing with error."""
+
+    # Create an async generator function to simulate the messages
+    async def async_gen():
+        for message in []:
+            yield message
+
+    # Mock dependencies to raise OpenAIError when calling the API
+    mock_client = mocker.Mock()
+    mock_client.beta.threads.messages.list = create_autospec(
+        lambda thread_id, order: async_gen(), side_effect=OpenAIError
+    )
+
+    # Test data
+    test_thread_id = "test_thread_id"
+
+    # Assert that OpenAIError is raised
+    with pytest.raises(OpenAIError):
+        await OpenAIAssistantService.get_text_messages(mock_client, test_thread_id)
+
+
+@pytest.mark.asyncio
+async def test_get_text_messages_with_various_roles(mocker: MockerFixture):
+    # Create mock data
+    mocked_messages = [  # desc order
+        mocker.Mock(
+            role="assistant",
+            content=[mocker.Mock(type="text", text=mocker.Mock(value="Assistant message 2"))],
+        ),
+        mocker.Mock(
+            role="user",
+            content=[mocker.Mock(type="text", text=mocker.Mock(value="User message"))],
+        ),
+        mocker.Mock(
+            role="assistant",
+            content=[mocker.Mock(type="text", text=mocker.Mock(value="Assistant message 1"))],
+        ),
+    ]
+
+    # Create an async generator function to simulate the messages
+    async def async_gen():
+        for message in mocked_messages:
+            yield message
+
+    # Create a mock for the client
+    mock_client = mocker.MagicMock()
+    mock_client.beta.threads.messages.list = create_autospec(
+        lambda thread_id, order: async_gen(), return_value=async_gen()
+    )
+
+    # Test data
+    test_thread_id = "test_thread_id"
+
+    # Call the function under test
+    messages = await OpenAIAssistantService.get_text_messages(mock_client, test_thread_id)
+
+    # Assertions
+    assert isinstance(messages, list)
+    assert len(messages) == 1
+    assert all(isinstance(message, Message) for message in messages)
+    assert messages[0].content == "Assistant message 2"
+
+
+@pytest.mark.asyncio
+async def test_get_text_messages_with_various_roles_mulitple_assistant_messages(
+    mocker: MockerFixture,
+):
+    # Create mock data
+    mocked_messages = [  # desc order
+        mocker.Mock(
+            role="assistant",
+            content=[mocker.Mock(type="text", text=mocker.Mock(value="Assistant message 2 - 2"))],
+        ),
+        mocker.Mock(
+            role="assistant",
+            content=[mocker.Mock(type="text", text=mocker.Mock(value="Assistant message 2 - 1"))],
+        ),
+        mocker.Mock(
+            role="user",
+            content=[mocker.Mock(type="text", text=mocker.Mock(value="User message"))],
+        ),
+        mocker.Mock(
+            role="assistant",
+            content=[mocker.Mock(type="text", text=mocker.Mock(value="Assistant message 1"))],
+        ),
+    ]
+
+    # Create an async generator function to simulate the messages
+    async def async_gen():
+        for message in mocked_messages:
+            yield message
+
+    # Create a mock for the client
+    mock_client = mocker.MagicMock()
+    mock_client.beta.threads.messages.list = create_autospec(
+        lambda thread_id, order: async_gen(), return_value=async_gen()
+    )
+
+    # Test data
+    test_thread_id = "test_thread_id"
+
+    # Call the function under test
+    messages = await OpenAIAssistantService.get_text_messages(mock_client, test_thread_id)
+
+    # Assertions
+    assert isinstance(messages, list)
+    assert len(messages) == 2
+    assert all(isinstance(message, Message) for message in messages)
+    assert messages[0].content == "Assistant message 2 - 1"
+    assert messages[1].content == "Assistant message 2 - 2"

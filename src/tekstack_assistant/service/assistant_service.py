@@ -298,11 +298,7 @@ class OpenAIAssistantService:
     @staticmethod
     async def get_text_messages(client: AsyncOpenAI, thread_id: str) -> List[Message]:
         """
-        Asynchronously retrieves all text messages sent by the assistant in a specified thread.
-
-        This method queries the OpenAI API to fetch messages from a given thread,
-        filtering for those sent by the assistant and containing text content. It organizes
-        these messages into a list, providing an easy way to access the conversation history.
+        Asynchronously retrieves last text messages sent by the assistant in a specified thread.
 
         Args:
             client (AsyncOpenAI): The asynchronous client used for interacting with the OpenAI API.
@@ -316,19 +312,55 @@ class OpenAIAssistantService:
         Raises:
             OpenAIError: If there is an issue in retrieving messages due to API or network problems.
         """
-        messages: AsyncCursorPage[ThreadMessage] = await client.beta.threads.messages.list(
-            thread_id=thread_id, order="desc"
-        )
         return_value: List[Message] = []
-        for message in messages:
-            type_message, thread_messages = message
-            if type_message == "data":
-                for thread_message in thread_messages:
-                    if thread_message.role == "assistant":
-                        contents = thread_message.content
-                        for content in contents:
-                            if content.type == "text":
-                                return_value.append(
-                                    Message(thread_message.role, content.text.value)
-                                )
+
+        async for thread_message in client.beta.threads.messages.list(
+            thread_id=thread_id, order="desc"
+        ):
+            if thread_message.role == "assistant":
+                contents = thread_message.content
+                for content in contents:
+                    if content.type == "text":
+                        return_value.insert(0, Message(thread_message.role, content.text.value))
+            else:  # stop after first assistant messages
+                break
+
         return return_value
+
+    @staticmethod
+    async def retrieve_assistant(client: AsyncOpenAI, assistant_id: str) -> Assistant:
+        """
+        Asynchronously retrieves an assistant instance from the OpenAI API.
+
+        Args:
+            client (AsyncOpenAI): An instance of the AsyncOpenAI client.
+            assistant_id (str): The unique identifier of the assistant to be retrieved.
+
+        Returns:
+            Assistant: An instance of the Assistant that was created from the assistant retrieved
+                from OpenAI.
+
+        Raises:
+            OpenAIError: An error is raised if there is a problem in fetching the assistant,
+            such as issues with network connectivity or problems with the OpenAI API service.
+        """
+        return await client.beta.assistants.retrieve(assistant_id=assistant_id)
+
+    @staticmethod
+    async def retrieve_thread(client: AsyncOpenAI, thread_id: str) -> Thread:
+        """
+        Asynchronously retrieves an assistant thread instance from the OpenAI API.
+
+        Args:
+            client (AsyncOpenAI): An instance of the AsyncOpenAI client.
+            thread_id (str): The unique identifier of the assistant thread to be retrieved.
+
+        Returns:
+            Assistant: An instance of the Assistant that was created from the assistant retrieved
+                from OpenAI.
+
+        Raises:
+            OpenAIError: An error is raised if there is a problem in fetching the assistant,
+            such as issues with network connectivity or problems with the OpenAI API service.
+        """
+        return await client.beta.threads.retrieve(thread_id=thread_id)

@@ -4,7 +4,7 @@ from fastapi import APIRouter, FastAPI as FastAPI, Request as Request
 from slack_bolt.async_app import AsyncApp
 
 class SlackRoutes:
-    settings: Incomplete
+    state: Incomplete
     slack_app: Incomplete
     app_handler: Incomplete
     router: Incomplete

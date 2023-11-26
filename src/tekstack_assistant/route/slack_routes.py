@@ -34,15 +34,16 @@ class SlackRoutes:
         Args:
             app (FastAPI): The main FastAPI app instance.
         """
-        if app.state.settings is None:
+
+        if not hasattr(app, "state") or not hasattr(app.state, "settings"):
             raise ValueError("The app settings are not set.")
 
-        self.settings = app.state.settings
+        self.state = app.state
 
         self.slack_app = AsyncApp(
-            token=self.settings.slack_bot_token,
-            signing_secret=self.settings.slack_signing_secret,
-            verification_token=self.settings.slack_verification,
+            token=app.state.settings.slack_bot_token,
+            signing_secret=app.state.settings.slack_signing_secret,
+            verification_token=app.state.settings.slack_verification,
             logger=AppLogger.get_logger(),
         )
 
@@ -65,7 +66,7 @@ class SlackRoutes:
             Returns:
                 Any: The result from the Slack request handler.
             """
-            return await self.app_handler.handle(req, {"settings": self.settings})
+            return await self.app_handler.handle(req, {"state": self.state})
 
         @self.router.post("/slack/interactions")
         async def endpoint_interactions(req: Request):
@@ -78,7 +79,7 @@ class SlackRoutes:
             Returns:
                 Any: The result from the Slack request handler.
             """
-            return await self.app_handler.handle(req, {"settings": self.settings})
+            return await self.app_handler.handle(req, {"state": self.state})
 
     def get_router(self) -> APIRouter:
         """
