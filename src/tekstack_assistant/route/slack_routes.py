@@ -81,6 +81,19 @@ class SlackRoutes:
             """
             return await self.app_handler.handle(req, {"state": self.state})
 
+        @self.router.post("/slack/commands")
+        async def endpoint_commands(req: Request):
+            """
+            Endpoint for Slack commands.
+
+            Args:
+                req (Request): The incoming request from FastAPI.
+
+            Returns:
+                Any: The result from the Slack request handler.
+            """
+            return await self.app_handler.handle(req, {"state": self.state})
+
     def get_router(self) -> APIRouter:
         """
         Retrieves the router configured with the Slack routes.

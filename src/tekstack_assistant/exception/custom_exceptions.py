@@ -97,3 +97,7 @@ class JSONInvalidEncodingError(JSONFileError):
         super().__init__(
             "JSON File '%s' does not use valid utf-8 encoding. Error: %s", filename, error
         )
+
+
+class ImageGenError(BusinessLogicError):
+    """Custom exception for errors during OpenAI image generation operations."""

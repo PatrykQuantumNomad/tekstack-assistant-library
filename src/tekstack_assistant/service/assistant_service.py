@@ -11,7 +11,6 @@ import asyncio
 from typing import List
 
 from openai import AsyncOpenAI
-from openai.pagination import AsyncCursorPage
 from openai.types.beta.assistant import Assistant
 from openai.types.beta.assistant_deleted import AssistantDeleted
 from openai.types.beta.thread import Thread

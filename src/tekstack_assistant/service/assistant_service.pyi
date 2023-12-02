@@ -1,7 +1,6 @@
 from ..model.message import Message as Message
 from ..util.logger import AppLogger as AppLogger
 from openai import AsyncOpenAI
-from openai.pagination import AsyncCursorPage as AsyncCursorPage
 from openai.types.beta.assistant import Assistant as Assistant
 from openai.types.beta.assistant_deleted import AssistantDeleted as AssistantDeleted
 from openai.types.beta.thread import Thread as Thread
